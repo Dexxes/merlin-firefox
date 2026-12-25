@@ -2,8 +2,14 @@
   "actionTitle": {
     "message": "Merlin Settings"
   },
+  "command_saveMail": {
+    "message": "Send the displayed or selected email to Merlin"
+  },
   "contextMenu_saveLink": {
     "message": "Save link"
+  },
+  "contextMenu_saveLinkAndRemind": {
+    "message": "Save link and remind me…"
   },
   "contextMenu_saveLinkWithTags": {
     "message": "Save link with tags…"
@@ -11,8 +17,20 @@
   "contextMenu_saveMail": {
     "message": "Send email to Merlin"
   },
+  "contextMenu_saveMailContent": {
+    "message": "Send email content to Merlin"
+  },
+  "contextMenu_saveMailContentWithTags": {
+    "message": "Save email content with tags…"
+  },
+  "contextMenu_saveMailWithTags": {
+    "message": "Save email with tags…"
+  },
   "contextMenu_savePage": {
     "message": "Save page to Merlin"
+  },
+  "contextMenu_savePageAndRemind": {
+    "message": "Save page and remind me…"
   },
   "contextMenu_savePageWithTags": {
     "message": "Save page with tags…"
@@ -25,6 +43,9 @@
   },
   "extName": {
     "message": "Merlin"
+  },
+  "extNameChromium": {
+    "message": "Merlin Reading List"
   },
   "flyout_addedToReadingList": {
     "message": "Added to your reading list."
@@ -65,6 +86,50 @@
   "flyout_httpBlocked": {
     "message": "Your server URL uses unencrypted http://. Please switch to https:// in the settings."
   },
+  "flyout_mailReadFailed": {
+    "message": "The email could not be read."
+  },
+  "flyout_mailSaved": {
+    "message": "Email saved"
+  },
+  "flyout_mailSavedTagsFailed": {
+    "message": "Email saved, but these tags could not be applied: $tags$",
+    "placeholders": {
+      "tags": {
+        "content": "$1"
+      }
+    }
+  },
+  "flyout_mailSavedWithTags": {
+    "message": "Email saved [$tags$]",
+    "placeholders": {
+      "tags": {
+        "content": "$1"
+      }
+    }
+  },
+  "flyout_mailsSaved": {
+    "message": "Emails saved: $count$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "flyout_mailsSavedPartial": {
+    "message": "$saved$ of $total$ emails saved",
+    "placeholders": {
+      "saved": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "flyout_noMailSelected": {
+    "message": "No email selected."
+  },
   "flyout_saving": {
     "message": "Saving to Merlin…"
   },
@@ -86,6 +151,28 @@
         "content": "$1"
       }
     }
+  },
+  "flyout_urlSaved": {
+    "message": "URL saved"
+  },
+  "flyout_urlSavedTagsFailed": {
+    "message": "URL saved, but these tags could not be applied: $tags$",
+    "placeholders": {
+      "tags": {
+        "content": "$1"
+      }
+    }
+  },
+  "flyout_urlSavedWithTags": {
+    "message": "URL saved [$tags$]",
+    "placeholders": {
+      "tags": {
+        "content": "$1"
+      }
+    }
+  },
+  "messageDisplayAction_title": {
+    "message": "Send email to Merlin"
   },
   "notification_authFailedMessage": {
     "message": "Merlin: Login failed – please log in again"
@@ -261,6 +348,9 @@
   "options_testAuthFailed": {
     "message": "Authentication failed. Please log in again via \"Login with Nextcloud\"."
   },
+  "options_testAuthFailedStandalone": {
+    "message": "Authentication failed. Please log in again via \"Log in\"."
+  },
   "options_testButton": {
     "message": "Test connection"
   },
@@ -291,6 +381,9 @@
   },
   "options_testing": {
     "message": "Testing…"
+  },
+  "options_urlChangedLoginAgain": {
+    "message": "The URL was changed. Please log in with the new URL first."
   },
   "options_urlHint": {
     "message": "The base URL of your Merlin instance - either a Nextcloud or a standalone server"
@@ -391,6 +484,56 @@
   "passphrase_wrongPassphrase": {
     "message": "Wrong passphrase, or the synced data is corrupted."
   },
+  "reminders_addedWithReminder": {
+    "message": "Reminder: $date$",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "reminders_custom": {
+    "message": "Pick date & time"
+  },
+  "reminders_label": {
+    "message": "Remind me"
+  },
+  "reminders_nextWeek": {
+    "message": "Next week"
+  },
+  "reminders_notificationMessage": {
+    "message": "Your saved article is waiting for you."
+  },
+  "reminders_off": {
+    "message": "Off"
+  },
+  "reminders_saveFailed": {
+    "message": "The article is saved, but the reminder could not be set."
+  },
+  "reminders_settingsFooter": {
+    "message": "Times of the quick choices. They apply on all your devices."
+  },
+  "reminders_settingsSaveFailed": {
+    "message": "The time could not be saved."
+  },
+  "reminders_settingsTitle": {
+    "message": "Reminders"
+  },
+  "reminders_syncHint": {
+    "message": "That is less than 30 minutes from now. Your other devices may not sync in time and then will not remind you."
+  },
+  "reminders_tomorrow": {
+    "message": "Tomorrow"
+  },
+  "reminders_tonight": {
+    "message": "This evening"
+  },
+  "reminders_unsupported": {
+    "message": "Your Merlin server does not support reminders yet."
+  },
+  "reminders_weekend": {
+    "message": "Weekend"
+  },
   "saveDialog_authFailed": {
     "message": "Authentication failed — please log in again"
   },
@@ -402,6 +545,14 @@
   },
   "saveDialog_existingTags": {
     "message": "Existing tags"
+  },
+  "saveDialog_mailCount": {
+    "message": "Emails: $count$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "saveDialog_noCredentials": {
     "message": "No credentials available"

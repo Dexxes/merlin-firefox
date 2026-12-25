@@ -2,8 +2,14 @@
   "actionTitle": {
     "message": "Merlin-Einstellungen"
   },
+  "command_saveMail": {
+    "message": "Angezeigte oder markierte Mail an Merlin senden"
+  },
   "contextMenu_saveLink": {
     "message": "Link speichern"
+  },
+  "contextMenu_saveLinkAndRemind": {
+    "message": "Link speichern und erinnern…"
   },
   "contextMenu_saveLinkWithTags": {
     "message": "Link mit Tags speichern…"
@@ -11,8 +17,20 @@
   "contextMenu_saveMail": {
     "message": "Mail an Merlin senden"
   },
+  "contextMenu_saveMailContent": {
+    "message": "Mailinhalt an Merlin senden"
+  },
+  "contextMenu_saveMailContentWithTags": {
+    "message": "Mailinhalt mit Tags speichern…"
+  },
+  "contextMenu_saveMailWithTags": {
+    "message": "Mail mit Tags speichern…"
+  },
   "contextMenu_savePage": {
     "message": "Seite in Merlin speichern"
+  },
+  "contextMenu_savePageAndRemind": {
+    "message": "Seite speichern und erinnern…"
   },
   "contextMenu_savePageWithTags": {
     "message": "Seite mit Tags speichern…"
@@ -25,6 +43,9 @@
   },
   "extName": {
     "message": "Merlin"
+  },
+  "extNameChromium": {
+    "message": "Merlin Leseliste"
   },
   "flyout_addedToReadingList": {
     "message": "Zur Leseliste hinzugefügt."
@@ -65,6 +86,50 @@
   "flyout_httpBlocked": {
     "message": "Deine Server-URL nutzt unverschlüsseltes http://. Bitte in den Einstellungen auf https:// umstellen."
   },
+  "flyout_mailReadFailed": {
+    "message": "Die Mail konnte nicht gelesen werden."
+  },
+  "flyout_mailSaved": {
+    "message": "Mail gespeichert"
+  },
+  "flyout_mailSavedTagsFailed": {
+    "message": "Mail gespeichert, aber diese Tags konnten nicht gesetzt werden: $tags$",
+    "placeholders": {
+      "tags": {
+        "content": "$1"
+      }
+    }
+  },
+  "flyout_mailSavedWithTags": {
+    "message": "Mail gespeichert mit [$tags$]",
+    "placeholders": {
+      "tags": {
+        "content": "$1"
+      }
+    }
+  },
+  "flyout_mailsSaved": {
+    "message": "Mails gespeichert: $count$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "flyout_mailsSavedPartial": {
+    "message": "$saved$ von $total$ Mails gespeichert",
+    "placeholders": {
+      "saved": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "flyout_noMailSelected": {
+    "message": "Keine Mail ausgewählt."
+  },
   "flyout_saving": {
     "message": "Wird an Merlin geschickt…"
   },
@@ -86,6 +151,28 @@
         "content": "$1"
       }
     }
+  },
+  "flyout_urlSaved": {
+    "message": "URL gespeichert"
+  },
+  "flyout_urlSavedTagsFailed": {
+    "message": "URL gespeichert, aber diese Tags konnten nicht gesetzt werden: $tags$",
+    "placeholders": {
+      "tags": {
+        "content": "$1"
+      }
+    }
+  },
+  "flyout_urlSavedWithTags": {
+    "message": "URL gespeichert mit [$tags$]",
+    "placeholders": {
+      "tags": {
+        "content": "$1"
+      }
+    }
+  },
+  "messageDisplayAction_title": {
+    "message": "Mail an Merlin senden"
   },
   "notification_authFailedMessage": {
     "message": "Merlin: Anmeldung fehlgeschlagen – bitte erneut einloggen"
@@ -220,7 +307,7 @@
     "message": "Anmeldung abgebrochen."
   },
   "options_loginFirst": {
-    "message": "Bitte zuerst mit Nextcloud anmelden."
+    "message": "Bitte zuerst anmelden."
   },
   "options_loginInvalidResponse": {
     "message": "Der Server hat eine ungültige Login-Antwort geschickt."
@@ -261,6 +348,9 @@
   "options_testAuthFailed": {
     "message": "Authentifizierung fehlgeschlagen. Bitte erneut über „Mit Nextcloud anmelden“ einloggen."
   },
+  "options_testAuthFailedStandalone": {
+    "message": "Authentifizierung fehlgeschlagen. Bitte erneut über „Anmelden“ einloggen."
+  },
   "options_testButton": {
     "message": "Verbindung testen"
   },
@@ -292,6 +382,9 @@
   "options_testing": {
     "message": "Teste…"
   },
+  "options_urlChangedLoginAgain": {
+    "message": "Die URL wurde geändert. Bitte erst mit der neuen URL anmelden."
+  },
   "options_urlHint": {
     "message": "Die Basis-URL deiner Merlin-Instanz – entweder eine Nextcloud oder ein Standalone-Server"
   },
@@ -314,7 +407,7 @@
     "message": "URL gespeichert. Nutze „Anmelden“, um dich zu authentifizieren."
   },
   "options_welcome": {
-    "message": "Willkommen! Gib deine Nextcloud-URL ein und klicke auf „Mit Nextcloud anmelden“, um loszulegen."
+    "message": "Willkommen! Gib deine URL ein und klicke auf „Mit Nextcloud anmelden“, um loszulegen."
   },
   "options_welcomeStandalone": {
     "message": "Willkommen! Gib deine Server-URL ein und klicke auf „Anmelden“, um loszulegen."
@@ -391,6 +484,56 @@
   "passphrase_wrongPassphrase": {
     "message": "Falsche Passphrase oder die synchronisierten Daten sind beschädigt."
   },
+  "reminders_addedWithReminder": {
+    "message": "Erinnerung: $date$",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "reminders_custom": {
+    "message": "Eigener Zeitpunkt"
+  },
+  "reminders_label": {
+    "message": "Erinnern"
+  },
+  "reminders_nextWeek": {
+    "message": "Nächste Woche"
+  },
+  "reminders_notificationMessage": {
+    "message": "Dein gespeicherter Artikel wartet auf dich."
+  },
+  "reminders_off": {
+    "message": "Aus"
+  },
+  "reminders_saveFailed": {
+    "message": "Der Artikel ist gespeichert, die Erinnerung konnte aber nicht angelegt werden."
+  },
+  "reminders_settingsFooter": {
+    "message": "Uhrzeiten der Schnellauswahl. Sie gelten auf allen deinen Geräten."
+  },
+  "reminders_settingsSaveFailed": {
+    "message": "Die Uhrzeit konnte nicht gespeichert werden."
+  },
+  "reminders_settingsTitle": {
+    "message": "Erinnerungen"
+  },
+  "reminders_syncHint": {
+    "message": "Bis dahin sind es weniger als 30 Minuten. Andere Geräte gleichen vielleicht nicht rechtzeitig ab und erinnern dann nicht."
+  },
+  "reminders_tomorrow": {
+    "message": "Morgen"
+  },
+  "reminders_tonight": {
+    "message": "Heute Abend"
+  },
+  "reminders_unsupported": {
+    "message": "Dein Merlin-Server unterstützt noch keine Erinnerungen."
+  },
+  "reminders_weekend": {
+    "message": "Wochenende"
+  },
   "saveDialog_authFailed": {
     "message": "Anmeldung fehlgeschlagen — bitte erneut einloggen"
   },
@@ -402,6 +545,14 @@
   },
   "saveDialog_existingTags": {
     "message": "Vorhandene Tags"
+  },
+  "saveDialog_mailCount": {
+    "message": "Mails: $count$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "saveDialog_noCredentials": {
     "message": "Keine Zugangsdaten verfügbar"

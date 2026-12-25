@@ -8,6 +8,8 @@ const MENU_ID_LINK      = 'merlin-send-link';
 const MENU_ID_LINK_TAGS = 'merlin-send-link-tags';
 const MENU_ID_PAGE      = 'merlin-save-page';
 const MENU_ID_PAGE_TAGS = 'merlin-save-page-tags';
+const MENU_ID_LINK_REMIND = 'merlin-send-link-remind';
+const MENU_ID_PAGE_REMIND = 'merlin-save-page-remind';
 
 // Upper bound for the page HTML sent along with a page save. Larger pages
 // (e.g. with embedded data: images) are saved by URL only, and the server
@@ -223,6 +225,7 @@ async function _lfFinish({ creds, serverUrl, backendKind, error }) {
     backendKind,
   });
   await resetAuthFailures();
+  syncReminders();
 
   // Close the login tab
   if (loginTabId != null) browser.tabs.remove(loginTabId).catch(() => {});
@@ -239,6 +242,8 @@ async function _lfFinish({ creds, serverUrl, backendKind, error }) {
   // Return to the settings: focuses an open options page or opens a new one.
   browser.runtime.openOptionsPage().catch(() => {});
 }
+
+registerReminderListeners();
 
 // ─── Message handler ──────────────────────────────────────────────────────────
 
@@ -257,7 +262,7 @@ browser.runtime.onMessage.addListener((msg, sender) => {
     return Promise.resolve({ ok: true });
   }
   if (msg.type === 'merlin:saveWithTags') {
-    handleSaveWithTags(msg.saveId, msg.tags ?? []);
+    handleSaveWithTags(msg.saveId, msg.tags ?? [], msg.remindAt ?? null);
     return Promise.resolve({ ok: true });
   }
   if (msg.type === 'merlin:cancelSave') {
@@ -304,7 +309,7 @@ browser.runtime.onStartup.addListener(() => {
 
 // ─── Save with tags (called from the save dialog) ─────────────────────────────
 
-async function handleSaveWithTags(saveId, tags) {
+async function handleSaveWithTags(saveId, tags, remindAt) {
   // Take the entry first, then close the window — otherwise windows.onRemoved
   // could clean it up before we read it.
   const pending = await takePendingSave(saveId);
@@ -325,7 +330,7 @@ async function handleSaveWithTags(saveId, tags) {
   let html = null;
   if (isPage && tabId != null) html = await captureTabHtml(tabId);
 
-  await saveToMerlin({ ...creds, url, tabId, tags, html });
+  await saveToMerlin({ ...creds, url, tabId, tags, html, remindAt });
 }
 
 // ─── HTML capture for page saves ──────────────────────────────────────────────
@@ -369,6 +374,11 @@ function setupContextMenu() {
       contexts: ['link'],
     });
     browser.contextMenus.create({
+      id:       MENU_ID_LINK_REMIND,
+      title:    t('contextMenu_saveLinkAndRemind'),
+      contexts: ['link'],
+    });
+    browser.contextMenus.create({
       id:       MENU_ID_PAGE,
       title:    t('contextMenu_savePage'),
       contexts: ['page', 'selection', 'image'],
@@ -376,6 +386,11 @@ function setupContextMenu() {
     browser.contextMenus.create({
       id:       MENU_ID_PAGE_TAGS,
       title:    t('contextMenu_savePageWithTags'),
+      contexts: ['page', 'selection', 'image'],
+    });
+    browser.contextMenus.create({
+      id:       MENU_ID_PAGE_REMIND,
+      title:    t('contextMenu_savePageAndRemind'),
       contexts: ['page', 'selection', 'image'],
     });
   });
@@ -387,9 +402,11 @@ browser.runtime.onInstalled.addListener(setupContextMenu);
 
 browser.contextMenus.onClicked.addListener(async (info, tab) => {
   const { menuItemId } = info;
-  const isLink   = menuItemId === MENU_ID_LINK || menuItemId === MENU_ID_LINK_TAGS;
-  const isPage   = menuItemId === MENU_ID_PAGE || menuItemId === MENU_ID_PAGE_TAGS;
-  const withTags = menuItemId === MENU_ID_LINK_TAGS || menuItemId === MENU_ID_PAGE_TAGS;
+  const remind   = menuItemId === MENU_ID_LINK_REMIND || menuItemId === MENU_ID_PAGE_REMIND;
+  const isLink   = [MENU_ID_LINK, MENU_ID_LINK_TAGS, MENU_ID_LINK_REMIND].includes(menuItemId);
+  const isPage   = [MENU_ID_PAGE, MENU_ID_PAGE_TAGS, MENU_ID_PAGE_REMIND].includes(menuItemId);
+  // Tags and reminder are both picked in the save dialog.
+  const withTags = remind || menuItemId === MENU_ID_LINK_TAGS || menuItemId === MENU_ID_PAGE_TAGS;
   if (!isLink && !isPage) return;
 
   // tab.url is available through activeTab (granted by the context-menu
@@ -444,10 +461,10 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
   // ── Save with tags — open dialog ────────────────────────────────────────────
   const saveId = crypto.randomUUID();
   const key    = pendingSaveKey(saveId);
-  await browser.storage.local.set({ [key]: { url, tabId, isPage, windowId: null } });
+  await browser.storage.local.set({ [key]: { url, tabId, isPage, ...(remind && { remind }), windowId: null } });
 
   try {
-    const size = { width: 460, height: 640 };
+    const size = { width: 460, height: 740 };
     const pos  = await centeredPosition(size, tab?.windowId);
     const win  = await browser.windows.create({
       url:  browser.runtime.getURL(`save-dialog.html?id=${encodeURIComponent(saveId)}`),
@@ -564,7 +581,7 @@ async function resolveTagIdsStandalone(nextcloudUrl, authHeader, tagNames) {
   return { ids, failed };
 }
 
-async function saveToMerlin({ nextcloudUrl, username, appPassword, backendKind, url, html, tabId, tags = [] }) {
+async function saveToMerlin({ nextcloudUrl, username, appPassword, backendKind, url, html, tabId, tags = [], remindAt = null }) {
   if (!isAllowedServerUrl(nextcloudUrl)) {
     await injectFlyout(tabId, t('flyout_httpBlocked'), 'error');
     return;
@@ -638,7 +655,32 @@ async function saveToMerlin({ nextcloudUrl, username, appPassword, backendKind, 
   } else {
     message = t('flyout_addedToReadingList');
   }
-  await injectFlyout(tabId, message, 'success');
+  let state = 'success';
+  if (remindAt) {
+    // The article stays saved even if the reminder fails.
+    const article = await savedArticle(response, backendKind);
+    const creds = { nextcloudUrl, username, appPassword, backendKind };
+    if (article && await setReminder(creds, article.id, remindAt, { title: article.title, url })) {
+      message = `${message} ${t('reminders_addedWithReminder', [new Date(remindAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })])}`;
+    } else {
+      message = t('reminders_saveFailed');
+      state = 'error';
+    }
+  }
+  await injectFlyout(tabId, message, state);
+}
+
+// ID and title of the article a save created: /api/articles answers with the
+// article itself, /api/v1/add wraps it in `item`.
+async function savedArticle(response, backendKind) {
+  try {
+    const data = await response.json();
+    const id = backendKind === 'standalone' ? data?.id : data?.item?.item_id;
+    if (!id) return null;
+    return { id: Number(id), title: data.title || data.item?.title || data.item?.resolved_title || '' };
+  } catch {
+    return null;
+  }
 }
 
 // ─── Flyout injection ─────────────────────────────────────────────────────────

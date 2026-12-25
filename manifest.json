@@ -18,6 +18,7 @@
   "background": {
     "scripts": [
       "common.js",
+      "reminders.js",
       "background.js"
     ]
   },
