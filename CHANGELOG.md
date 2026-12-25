@@ -4,7 +4,7 @@ All notable changes to Merlin for Firefox are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning based on
 [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [1.4.0] - 2026-12-26
 
 ### Added
 - The context menu has two entries only, "Save" and "+ Save with tags/reminder";
