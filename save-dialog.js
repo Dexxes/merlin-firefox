@@ -5,6 +5,9 @@ const $ = id => document.getElementById(id);
 // t, getCredentials, recordAuthFailure and the tag API helpers come from
 // common.js.
 
+// The chosen reminder time in ms, or null for none.
+let remindAt = null;
+
 // ID of this save, which the background script puts into the dialog's URL
 // (save-dialog.html?id=…).
 const saveId = new URLSearchParams(location.search).get('id') ?? '';
@@ -40,6 +43,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // ─── Load existing tags from API ────────────────────────────────────────────
   loadExistingTags();
+  setupReminder();
 
   // ─── Save ────────────────────────────────────────────────────────────────────
   async function doSave() {
@@ -52,7 +56,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const tags = [...new Set([...selectedChipTags, ...inputTags])].slice(0, MAX_TAGS);
 
     try {
-      await browser.runtime.sendMessage({ type: 'merlin:saveWithTags', saveId, tags });
+      await browser.runtime.sendMessage({ type: 'merlin:saveWithTags', saveId, tags, remindAt });
     } catch { /* background will handle errors */ }
 
     window.close();
@@ -318,4 +322,65 @@ function renderChips(tags, container) {
 
   refresh();
   applyTagFilter();
+}
+
+// ─── Reminder ─────────────────────────────────────────────────────────────────
+
+// Shows the quick choices if the server supports reminders.
+async function setupReminder() {
+  await syncReminders();
+  const { times, supported } = await getReminderState();
+  if (!supported) return;
+
+  const custom = $('reminderCustom');
+  const options = [
+    { key: 'off', date: null },
+    ...quickReminderChoices(times),
+    { key: 'custom', date: null },
+  ];
+  const buttons = new Map();
+
+  const select = (key, date) => {
+    remindAt = date ? date.getTime() : null;
+    for (const [name, button] of buttons) button.setAttribute('aria-checked', String(name === key));
+    custom.hidden = key !== 'custom';
+    $('reminderDate').textContent = date
+      ? date.toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+      : '';
+    $('reminderHint').hidden = !date || date.getTime() - Date.now() >= REMINDER_HINT_MS;
+  };
+
+  // datetime-local wants local time without a zone.
+  const localValue = date => new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+
+  for (const { key, date } of options) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'reminder-chip';
+    button.dataset.key = key;
+    button.setAttribute('role', 'radio');
+    button.textContent = t(`reminders_${key}`);
+    button.addEventListener('click', () => {
+      if (key !== 'custom') {
+        select(key, date);
+        return;
+      }
+      const start = remindAt ? new Date(remindAt) : new Date(Date.now() + 24 * 60 * 60 * 1000);
+      custom.min = localValue(new Date());
+      custom.value = localValue(start);
+      select(key, new Date(custom.value));
+      custom.focus();
+    });
+    buttons.set(key, button);
+    $('reminderChips').appendChild(button);
+  }
+
+  custom.addEventListener('change', () => {
+    const date = new Date(custom.value);
+    select('custom', Number.isNaN(date.getTime()) || date <= new Date() ? null : date);
+    custom.hidden = false;
+  });
+
+  select('off', null);
+  $('reminderSection').hidden = false;
 }

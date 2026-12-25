@@ -392,3 +392,39 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 });
+
+// ─── Reminder times ───────────────────────────────────────────────────────────
+
+// The section shows up once connected to a server that supports reminders.
+async function refreshReminderSettings() {
+  await syncReminders();
+  const { times, supported } = await getReminderState();
+  $('reminderSection').hidden = !supported;
+  for (const [key, value] of Object.entries(times)) $(key).value = value;
+}
+
+async function saveReminderTime(input) {
+  if (!input.value) return;
+  const creds = await getCredentials();
+  try {
+    const response = await reminderFetch(creds, '/settings', { method: 'PUT', body: { [input.id]: input.value } });
+    if (!response.ok) throw new Error();
+    await loadReminderTimes(creds);
+  } catch {
+    showStatus(t('reminders_settingsSaveFailed'), 'error');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  for (const key of Object.keys(REMINDER_TIME_DEFAULTS)) {
+    $(key).addEventListener('change', event => saveReminderTime(event.target));
+  }
+  refreshReminderSettings();
+});
+
+// Login and logout change what the section may show.
+browser.storage.onChanged.addListener((changes) => {
+  if (changes._merlinLoginFlowResult?.newValue?.success || changes.username || changes.appPassword) {
+    refreshReminderSettings();
+  }
+});

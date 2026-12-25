@@ -224,6 +224,15 @@
     .backend-toggle input { width: auto; margin: 0; }
     .backend-toggle input:checked + span { color: #0082c9; }
 
+    .field .reminder-time {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-weight: 400;
+    }
+    .reminder-time input { width: auto; }
+
     /* Source code link */
     .source-link {
       display: block;
@@ -288,6 +297,31 @@
       <span data-i18n="options_logoutButtonShort">Log out</span>
     </button>
 
+    <!-- Quick-choice times for reminders, stored on the server -->
+    <div id="reminderSection" hidden>
+      <div class="divider"></div>
+      <div class="field">
+        <label data-i18n="reminders_settingsTitle">Reminders</label>
+        <label class="reminder-time">
+          <span data-i18n="reminders_tonight">This evening</span>
+          <input type="time" id="reminderEveningTime" required>
+        </label>
+        <label class="reminder-time">
+          <span data-i18n="reminders_tomorrow">Tomorrow</span>
+          <input type="time" id="reminderMorningTime" required>
+        </label>
+        <label class="reminder-time">
+          <span data-i18n="reminders_weekend">Weekend</span>
+          <input type="time" id="reminderWeekendTime" required>
+        </label>
+        <label class="reminder-time">
+          <span data-i18n="reminders_nextWeek">Next week</span>
+          <input type="time" id="reminderNextWeekTime" required>
+        </label>
+        <p class="hint" data-i18n="reminders_settingsFooter">Times of the quick choices. They apply on all your devices.</p>
+      </div>
+    </div>
+
     <!-- Status message -->
     <div id="status" class="status" role="alert" aria-live="polite">
       <span class="status-icon" id="statusIcon"></span>
@@ -300,6 +334,7 @@
   </div>
 
   <script src="common.js"></script>
+  <script src="reminders.js"></script>
   <script src="i18n.js"></script>
   <script src="options.js"></script>
 </body>

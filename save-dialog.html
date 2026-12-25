@@ -220,6 +220,29 @@
       color: #c0392b;
     }
 
+    /* Reminder */
+    .reminder { margin-top: 14px; }
+    .reminder-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .reminder-chip {
+      padding: 5px 11px;
+      border: 1.5px solid #dde1e7;
+      border-radius: 999px;
+      background: #f8f9fa;
+      color: #444;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .reminder-chip[aria-checked="true"] {
+      border-color: #0082c9;
+      background: #e8f3fb;
+      color: #0082c9;
+      font-weight: 600;
+    }
+    #reminderCustom { margin-top: 8px; font: inherit; }
+    #reminderDate { margin-top: 6px; font-size: 12px; color: #777; }
+    .reminder-hint { margin-top: 6px; font-size: 12px; color: #9b1c1c; }
+
     /* Divider */
     .divider {
       height: 1px;
@@ -292,6 +315,15 @@
       <div class="tag-chips" id="tagChips"></div>
     </div>
 
+    <!-- Reminder -->
+    <div class="reminder" id="reminderSection" hidden>
+      <div class="tags-section-label" data-i18n="reminders_label">Remind me</div>
+      <div class="reminder-chips" id="reminderChips"></div>
+      <input type="datetime-local" id="reminderCustom" hidden>
+      <p class="hint" id="reminderDate"></p>
+      <p class="reminder-hint" id="reminderHint" data-i18n="reminders_syncHint" hidden></p>
+    </div>
+
     <div class="divider"></div>
 
     <div class="actions">
@@ -302,6 +334,7 @@
   </div>
 
   <script src="common.js"></script>
+  <script src="reminders.js"></script>
   <script src="i18n.js"></script>
   <script src="save-dialog.js"></script>
 </body>
