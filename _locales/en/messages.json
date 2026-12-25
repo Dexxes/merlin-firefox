@@ -5,6 +5,9 @@
   "command_saveMail": {
     "message": "Send the displayed or selected email to Merlin"
   },
+  "contextMenu_save": {
+    "message": "Save"
+  },
   "contextMenu_saveLink": {
     "message": "Save link"
   },
@@ -34,6 +37,9 @@
   },
   "contextMenu_savePageWithTags": {
     "message": "Save page with tags…"
+  },
+  "contextMenu_saveWithOptions": {
+    "message": "+ Save with tags/reminder"
   },
   "contextMenu_sendLink": {
     "message": "Send link to Merlin"

@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // ─── Load existing tags from API ────────────────────────────────────────────
   loadExistingTags();
-  setupReminder(Boolean(pendingSave?.remind));
+  setupReminder();
 
   // ─── Save ────────────────────────────────────────────────────────────────────
   async function doSave() {
@@ -326,15 +326,11 @@ function renderChips(tags, container) {
 
 // ─── Reminder ─────────────────────────────────────────────────────────────────
 
-// Shows the quick choices if the server supports reminders. `preselect` is set
-// when the dialog was opened by "Save and remind".
-async function setupReminder(preselect) {
+// Shows the quick choices if the server supports reminders.
+async function setupReminder() {
   await syncReminders();
   const { times, supported } = await getReminderState();
-  if (!supported) {
-    $('reminderUnsupported').hidden = !preselect;
-    return;
-  }
+  if (!supported) return;
 
   const custom = $('reminderCustom');
   const options = [
@@ -385,8 +381,6 @@ async function setupReminder(preselect) {
     custom.hidden = false;
   });
 
-  const tomorrow = options.find(option => option.key === 'tomorrow');
-  if (preselect && tomorrow) select(tomorrow.key, tomorrow.date);
-  else select('off', null);
+  select('off', null);
   $('reminderSection').hidden = false;
 }

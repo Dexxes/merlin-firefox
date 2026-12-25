@@ -12,7 +12,8 @@ right-click context menu — no separate reader UI, just a fast, one-click save 
 
 ## Features
 
-- **Save link / save page** from the right-click context menu, with or without tags
+- **Two context-menu entries**: "Save" and "+ Save with tags/reminder". They save the
+  link you right-clicked, otherwise the current page
 - Works against either backend: a Nextcloud instance running the Merlin app, or a
   [`merlin-standalone-server`](https://github.com/Dexxes/merlin-standalone-server)
 - **Nextcloud Login Flow v2** support — connect without typing an app password by hand

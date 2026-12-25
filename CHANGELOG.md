@@ -7,9 +7,10 @@ All notable changes to Merlin for Firefox are documented here. Format based on
 ## [Unreleased]
 
 ### Added
+- The context menu has two entries only, "Save" and "+ Save with tags/reminder";
+  both save the clicked link, otherwise the page.
 - Reminders: the "save with tags" dialog has a "Remind me" row (this evening,
-  tomorrow, weekend, next week, own date and time), and the context menu has
-  "Save link/page and remind me…". Reminders from all devices are read from the
+  tomorrow, weekend, next week, own date and time). Reminders from all devices are read from the
   server every few minutes while the browser runs and show up as notifications; a
   click opens the article in the Merlin web app. The quick-choice times are set
   in the options. Needs merlin-nextcloud 1.1.4 or the matching standalone server.

@@ -5,6 +5,9 @@
   "command_saveMail": {
     "message": "Angezeigte oder markierte Mail an Merlin senden"
   },
+  "contextMenu_save": {
+    "message": "Speichern"
+  },
   "contextMenu_saveLink": {
     "message": "Link speichern"
   },
@@ -34,6 +37,9 @@
   },
   "contextMenu_savePageWithTags": {
     "message": "Seite mit Tags speichern…"
+  },
+  "contextMenu_saveWithOptions": {
+    "message": "+ Tags/Erinnerung speichern"
   },
   "contextMenu_sendLink": {
     "message": "Link an Merlin senden"
