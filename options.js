@@ -300,57 +300,6 @@ async function loadSettings() {
   }
 }
 
-// ─── Save settings (URL only, before login) ──────────────────────────────────
-
-async function saveSettings() {
-  const url = readServerUrl();
-
-  if (!url) {
-    showStatus(t('options_enterUrlPlain'), 'error');
-    return;
-  }
-
-  if (!isAllowedServerUrl(url)) {
-    showStatus(t('options_httpBlocked'), 'error');
-    return;
-  }
-
-  // Asking the server for its type needs access to it. No await before this,
-  // see ensureHostPermission().
-  if (!(await ensureHostPermission(url))) {
-    showStatus(t('options_needsPermission'), 'error');
-    return;
-  }
-
-  let detected;
-  try {
-    detected = await detectBackend(url);
-  } catch (e) {
-    showStatus(t('options_cannotReach', [e.message]), 'error');
-    return;
-  }
-  if (!detected) {
-    showStatus(t('options_noMerlinServer'), 'error');
-    return;
-  }
-
-  try {
-    // The app password belongs to the old server and must not reach a new one.
-    const stored = await getCredentials();
-    const otherServer = Boolean(stored.appPassword) && !sameOrigin(stored.nextcloudUrl, detected.url);
-    if (otherServer) {
-      await clearCredentials();
-      updateLogoutButton(false);
-    }
-    await setCredentials({ nextcloudUrl: detected.url, backendKind: detected.backendKind });
-    $('nextcloudUrl').value = detected.url;
-    showStatus(t(otherServer ? 'options_urlChangedLoginAgain' : 'options_urlSavedStandalone'), otherServer ? 'info' : 'success', 0);
-    showCloseButton();
-  } catch (e) {
-    showStatus(t('options_couldNotSave', [e.message]), 'error');
-  }
-}
-
 // ─── Logout ───────────────────────────────────────────────────────────────────
 
 function updateLogoutButton(hasCredentials) {
@@ -368,25 +317,19 @@ async function logout() {
   showStatus(t('options_loggedOutWelcomeStandalone'), 'info', 0);
 }
 
-// ─── Keyboard shortcut: Ctrl/Cmd+S saves ─────────────────────────────────────
-
-document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-    e.preventDefault();
-    saveSettings();
-  }
-});
-
 // ─── Wire everything up ───────────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', () => {
   loadSettings();
 
   $('loginFlowBtn').addEventListener('click', startLoginFlow);
-  $('saveBtn').addEventListener('click', saveSettings);
   $('logoutBtn').addEventListener('click', logout);
   $('nextcloudUrl').addEventListener('input', onUrlInput);
   $('nextcloudUrl').addEventListener('focus', onUrlFocus);
+  // Enter logs in. A running login is left alone (the button cancels it).
+  $('nextcloudUrl').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !_lfActive) startLoginFlow();
+  });
 });
 
 // ─── Reminder times ───────────────────────────────────────────────────────────

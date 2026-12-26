@@ -10,8 +10,8 @@ All notable changes to Merlin for Firefox are documented here. Format based on
 - Settings: no more choice between Nextcloud and standalone server. The
   extension asks the server which of the two it is. An address copied from a
   logged-in Nextcloud (e.g. `…/apps/files`) is shortened to the server URL.
-- Saving a different server URL asks for access to that server and logs out of
-  the old one.
+- The "Save settings" button is gone; "Log in" (or Enter in the URL field)
+  saves the URL.
 
 ### Added
 - Reminders have "Open" and "Dismiss" in a small window that opens with the notification. "Dismiss", like opening the article,

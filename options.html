@@ -121,10 +121,6 @@
     }
 
     /* Buttons */
-    .actions {
-      display: flex;
-      gap: 10px;
-    }
     .btn {
       display: inline-flex;
       align-items: center;
@@ -139,21 +135,6 @@
       white-space: nowrap;
     }
     .btn:disabled { opacity: 0.55; cursor: default; }
-    .btn-primary {
-      background: #0082c9;
-      color: #fff;
-      flex: 1;
-      justify-content: center;
-    }
-    .btn-primary:not(:disabled):hover {
-      background: #006fab;
-      box-shadow: 0 2px 8px rgba(0, 130, 201, 0.3);
-    }
-    .btn-secondary {
-      background: #eef0f3;
-      color: #444;
-    }
-    .btn-secondary:not(:disabled):hover { background: #e0e3e8; }
 
     /* Status message */
     .status {
@@ -251,12 +232,6 @@
       <span data-i18n="options_loginButtonStandalone">Log in</span>
     </button>
 
-    <!-- Action buttons -->
-    <div class="actions" style="margin-top: 16px;">
-      <button class="btn btn-primary" id="saveBtn" type="button">
-        <span data-i18n="options_saveSettingsButton">Save settings</span>
-      </button>
-    </div>
     <button class="btn-test-link" id="logoutBtn" type="button" style="display: none;">
       <span data-i18n="options_logoutButtonShort">Log out</span>
     </button>

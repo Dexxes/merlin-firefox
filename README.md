@@ -59,7 +59,7 @@ server — this is expected and only needs to be granted once.
 | `manifest.json` | Extension manifest (Manifest V3, optional host permissions) |
 | `common.js` | Shared helpers: i18n shorthand, credential storage, URL checks, server type detection, 401 handling |
 | `background.js` | Context menu, save flow, tag resolution, Nextcloud Login Flow polling, in-page toast injection |
-| `options.html` / `options.js` | Settings UI: login, URL storage |
+| `options.html` / `options.js` | Settings UI: URL and login |
 | `save-dialog.html` / `save-dialog.js` | Popup dialog for entering/selecting tags before saving |
 | `i18n.js` | Localization helper |
 | `_locales/` | Translated strings (`en`, `de`) |
