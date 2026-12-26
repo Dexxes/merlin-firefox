@@ -8,45 +8,26 @@ const $ = id => document.getElementById(id);
 // originPatternFor, sameOrigin, serverBase, isAllowedServerUrl and detectBackend
 // come from common.js.
 
-// An empty URL field starts with this prefix so the user only has to type
-// the host name.
-const URL_PREFIX = 'https://';
-
-// Cleans up what the user typed or pasted into the URL field:
-// - a URL pasted behind the prefilled "https://" ("https://https://…") keeps
-//   only the pasted scheme,
-// - the bare prefix counts as empty,
-// - a host name without a scheme gets "https://" in front.
-function normalizeUrlInput(raw) {
-  let v = raw.trim().replace(/^https?:\/\/(?=[a-z][a-z0-9+.-]*:\/\/)/i, '');
-  if (/^https?:\/\/$/i.test(v)) return '';
-  if (v && !/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = URL_PREFIX + v;
-  return v;
+// "https://" stands fixed in front of the field, so it only holds what follows.
+// A pasted or typed scheme is dropped.
+function stripScheme(value) {
+  return value.trim().replace(/^([a-z][a-z0-9+.-]*:\/\/)+/i, '');
 }
 
-// The URL as typed, normalized, trimmed and without a trailing slash.
+// The full server URL, without a trailing slash; empty if nothing was entered.
 function readServerUrl() {
-  return serverBase(normalizeUrlInput($('nextcloudUrl').value));
+  const rest = stripScheme($('nextcloudUrl').value);
+  return rest ? serverBase(`https://${rest}`) : '';
 }
 
-// Puts the "https://" prefix into an empty URL field.
-function prefillUrlField(url) {
-  $('nextcloudUrl').value = url || URL_PREFIX;
+function showServerUrl(url) {
+  $('nextcloudUrl').value = stripScheme(url || '');
 }
 
-// A pasted full URL replaces the prefilled prefix instead of being appended.
 function onUrlInput(e) {
   const field = e.target;
-  const fixed = field.value.replace(/^https?:\/\/(?=[a-z][a-z0-9+.-]*:\/\/)/i, '');
-  if (fixed !== field.value) field.value = fixed;
-}
-
-// Focusing the field with only the prefix puts the cursor behind it.
-function onUrlFocus(e) {
-  const field = e.target;
-  if (field.value === URL_PREFIX) {
-    requestAnimationFrame(() => field.setSelectionRange(URL_PREFIX.length, URL_PREFIX.length));
-  }
+  const rest = field.value.replace(/^\s*([a-z][a-z0-9+.-]*:\/\/)+/i, '');
+  if (rest !== field.value) field.value = rest;
 }
 
 function showCloseButton() {
@@ -193,7 +174,7 @@ async function startLoginFlow() {
   }
   const { backendKind } = detected;
   url = detected.url;
-  $('nextcloudUrl').value = url;
+  showServerUrl(url);
 
   // ── Step 2: initiate ────────────────────────────────────────────────────────
   // merlin-server mirrors Nextcloud's Login Flow v2 JSON exactly (see
@@ -280,7 +261,7 @@ browser.storage.onChanged.addListener((changes, area) => {
   }
 
   if (result.success) {
-    $('nextcloudUrl').value = result.serverUrl;
+    showServerUrl(result.serverUrl);
     showStatus(t('options_loggedInAs', [result.loginName]), 'success', 0);
     showCloseButton();
     setLoggedIn(true);
@@ -292,7 +273,7 @@ browser.storage.onChanged.addListener((changes, area) => {
 async function loadSettings() {
   const { nextcloudUrl, username, appPassword } = await getCredentials();
 
-  prefillUrlField(nextcloudUrl);
+  showServerUrl(nextcloudUrl);
 
   // Show welcome hint when the page is opened and no credentials are stored yet
   if (!nextcloudUrl && !username && !appPassword) {
@@ -318,7 +299,7 @@ async function logout() {
   await clearCredentials();
 
   // Reset the UI to the "not connected" state of a first start
-  prefillUrlField('');
+  showServerUrl('');
   setLoggedIn(false);
   showStatus(t('options_loggedOutWelcomeStandalone'), 'info', 0);
 }
@@ -330,7 +311,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('loginFlowBtn').addEventListener('click', () => (_loggedIn && !_lfActive ? logout() : startLoginFlow()));
   $('nextcloudUrl').addEventListener('input', onUrlInput);
-  $('nextcloudUrl').addEventListener('focus', onUrlFocus);
   // Enter logs in. Nothing happens while logged in or during a login.
   $('nextcloudUrl').addEventListener('keydown', e => {
     if (e.key === 'Enter' && !_lfActive && !_loggedIn) startLoginFlow();

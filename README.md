@@ -24,7 +24,7 @@ right-click context menu — no separate reader UI, just a fast, one-click save 
   infrastructure), with a `storage.local` fallback if no Firefox Account is signed in
 - Host access to your Merlin server is requested at runtime, scoped to that one origin —
   no standing `<all_urls>` permission
-- Server URLs must use `https://`; plain `http://` is only accepted for `localhost`
+- Server URLs always use `https://`, which stands fixed in front of the URL field
 - Animated in-page toast reports save progress/success/failure, with a desktop
   notification fallback on privileged pages (`about:*`, PDF viewer, etc.)
 - Localized UI (English, German)

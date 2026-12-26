@@ -60,21 +60,34 @@
       color: #444;
       margin-bottom: 6px;
     }
-    .field input {
-      width: 100%;
-      padding: 10px 14px;
-      font-size: 14px;
+    .url-input {
+      display: flex;
+      align-items: center;
       border: 1.5px solid #dde1e7;
       border-radius: 9px;
       background: #f8f9fa;
-      color: #222;
-      outline: none;
       transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
     }
-    .field input:focus {
+    .url-input:focus-within {
       border-color: #0082c9;
       background: #fff;
       box-shadow: 0 0 0 3px rgba(0, 130, 201, 0.12);
+    }
+    .url-input span {
+      padding-left: 14px;
+      font-size: 14px;
+      color: #777;
+      user-select: none;
+    }
+    .url-input input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 14px 10px 1px;
+      font-size: 14px;
+      border: none;
+      background: transparent;
+      color: #222;
+      outline: none;
     }
     .field .hint {
       font-size: 12px;
@@ -99,7 +112,7 @@
     }
     .btn-login.btn-logout { background: #c62828; }
     .btn-login.btn-logout:hover { background: #a61f1f; box-shadow: 0 2px 8px rgba(198, 40, 40, 0.3); }
-    .field input[readonly] { color: #777; }
+    .url-input input[readonly] { color: #777; }
 
     .divider {
       height: 1px;
@@ -204,13 +217,18 @@
     <!-- Server URL -->
     <div class="field">
       <label for="nextcloudUrl" data-i18n="options_urlLabel">URL to your Merlin instance</label>
-      <input
-        type="url"
-        id="nextcloudUrl"
-        placeholder="https://cloud.example.com"
-        data-i18n-placeholder="options_urlPlaceholderFull"
-        autocomplete="off"
-        spellcheck="false">
+      <div class="url-input">
+        <span aria-hidden="true">https://</span>
+        <input
+          type="text"
+          inputmode="url"
+          id="nextcloudUrl"
+          placeholder="cloud.example.com"
+          data-i18n-placeholder="options_urlPlaceholder"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false">
+      </div>
       <p class="hint" data-i18n="options_urlHint">The base URL of your Merlin instance - either a Nextcloud or a standalone server</p>
     </div>
 
