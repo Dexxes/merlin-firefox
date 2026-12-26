@@ -84,9 +84,6 @@ async function detectBackend(url) {
     const standalone = await probeJson(`${base}/api/capabilities`);
     if (standalone?.backend === 'standalone') return { url: base, backendKind: 'standalone' };
 
-    // Merlin apps older than /api/capabilities: recognise Nextcloud itself.
-    const status = await probeJson(`${base}/status.php`);
-    if (status?.installed === true && status.versionstring) return { url: base, backendKind: 'nextcloud' };
   }
   return null;
 }
