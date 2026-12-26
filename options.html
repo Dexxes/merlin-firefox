@@ -83,7 +83,7 @@
       line-height: 1.5;
     }
 
-    /* Nextcloud Login Flow button */
+    /* Login button */
     .btn-login {
       width: 100%;
       justify-content: center;
@@ -200,30 +200,6 @@
     }
     .btn-close-tab:hover { background: #1b4520; }
 
-    /* Backend type selector */
-    .backend-toggle {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 22px;
-    }
-    .backend-toggle label {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 10px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #444;
-      background: #f8f9fa;
-      border: 1.5px solid #dde1e7;
-      border-radius: 9px;
-      cursor: pointer;
-    }
-    .backend-toggle input { width: auto; margin: 0; }
-    .backend-toggle input:checked + span { color: #0082c9; }
-
     .field .reminder-time {
       display: flex;
       align-items: center;
@@ -257,19 +233,7 @@
       </div>
     </div>
 
-    <!-- Backend type -->
-    <div class="backend-toggle">
-      <label>
-        <input type="radio" name="backendKind" id="backendKindNextcloud" value="nextcloud" checked>
-        <span data-i18n="options_backendNextcloud">Nextcloud</span>
-      </label>
-      <label>
-        <input type="radio" name="backendKind" id="backendKindStandalone" value="standalone">
-        <span data-i18n="options_backendStandalone">Standalone server</span>
-      </label>
-    </div>
-
-    <!-- Nextcloud URL -->
+    <!-- Server URL -->
     <div class="field">
       <label for="nextcloudUrl" data-i18n="options_urlLabel">URL to your Merlin instance</label>
       <input
@@ -282,9 +246,9 @@
       <p class="hint" data-i18n="options_urlHint">The base URL of your Merlin instance - either a Nextcloud or a standalone server</p>
     </div>
 
-    <!-- Nextcloud Login Flow -->
+    <!-- Login Flow v2 -->
     <button class="btn btn-login" id="loginFlowBtn" type="button">
-      <span data-i18n="options_loginButton">Login with Nextcloud</span>
+      <span data-i18n="options_loginButtonStandalone">Log in</span>
     </button>
 
     <!-- Action buttons -->
