@@ -106,18 +106,30 @@ async function ensureHostPermission(url) {
 //      popup closing when the new login tab takes focus
 //   4. React to the result written to storage by the background script
 //
-// The button doubles as a cancel button while a flow is in progress.
+// The one button logs in, cancels a running login and, once logged in, logs out.
 
 let _lfActive = false;
+let _loggedIn = false;
 
-function setLoginButtonText(text) {
-  $('loginFlowBtn').querySelector('span').textContent = text;
+function updateAccountButton() {
+  const button = $('loginFlowBtn');
+  button.classList.toggle('btn-logout', _loggedIn && !_lfActive);
+  button.querySelector('span').textContent = t(
+    _lfActive ? 'options_cancelLogin'
+      : _loggedIn ? 'options_logoutButtonShort'
+      : 'options_loginButtonStandalone');
+  // Another server means logging out first.
+  $('nextcloudUrl').readOnly = _loggedIn;
 }
 
-// Marks a login flow as running (button becomes "Cancel login…") or as idle.
 function setLoginFlowActive(active) {
   _lfActive = active;
-  setLoginButtonText(active ? t('options_cancelLogin') : t('options_loginButtonStandalone'));
+  updateAccountButton();
+}
+
+function setLoggedIn(loggedIn) {
+  _loggedIn = loggedIn;
+  updateAccountButton();
 }
 
 function _lfReset() {
@@ -271,7 +283,7 @@ browser.storage.onChanged.addListener((changes, area) => {
     $('nextcloudUrl').value = result.serverUrl;
     showStatus(t('options_loggedInAs', [result.loginName]), 'success', 0);
     showCloseButton();
-    updateLogoutButton(true);
+    setLoggedIn(true);
   }
 });
 
@@ -287,7 +299,7 @@ async function loadSettings() {
     showStatus(t('options_welcomeStandalone'), 'info', 0);
   }
 
-  updateLogoutButton(!!(username && appPassword));
+  setLoggedIn(!!(username && appPassword));
 
   // Restore in-progress UI state if the background is still polling
   const { _merlinLoginFlow } = await browser.storage.local.get('_merlinLoginFlow');
@@ -302,18 +314,12 @@ async function loadSettings() {
 
 // ─── Logout ───────────────────────────────────────────────────────────────────
 
-function updateLogoutButton(hasCredentials) {
-  const btn = $('logoutBtn');
-  if (!btn) return;
-  btn.style.display = hasCredentials ? 'block' : 'none';
-}
-
 async function logout() {
   await clearCredentials();
 
   // Reset the UI to the "not connected" state of a first start
   prefillUrlField('');
-  updateLogoutButton(false);
+  setLoggedIn(false);
   showStatus(t('options_loggedOutWelcomeStandalone'), 'info', 0);
 }
 
@@ -322,13 +328,12 @@ async function logout() {
 document.addEventListener('DOMContentLoaded', () => {
   loadSettings();
 
-  $('loginFlowBtn').addEventListener('click', startLoginFlow);
-  $('logoutBtn').addEventListener('click', logout);
+  $('loginFlowBtn').addEventListener('click', () => (_loggedIn && !_lfActive ? logout() : startLoginFlow()));
   $('nextcloudUrl').addEventListener('input', onUrlInput);
   $('nextcloudUrl').addEventListener('focus', onUrlFocus);
-  // Enter logs in. A running login is left alone (the button cancels it).
+  // Enter logs in. Nothing happens while logged in or during a login.
   $('nextcloudUrl').addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !_lfActive) startLoginFlow();
+    if (e.key === 'Enter' && !_lfActive && !_loggedIn) startLoginFlow();
   });
 });
 
