@@ -46,8 +46,9 @@ Install from addons.mozilla.org, or load unpacked for development:
 
 ## Setup
 
-Open the extension's settings page (toolbar icon), choose your backend type (Nextcloud
-or standalone server), enter the server URL, and click **Login**. On the
+Open the extension's settings page (toolbar icon), enter the server URL, and click
+**Log in**. The extension finds out by itself whether a Nextcloud or a standalone
+server answers there. On the
 first save (or the first login), Firefox will prompt for permission to access that one
 server — this is expected and only needs to be granted once.
 
@@ -56,9 +57,9 @@ server — this is expected and only needs to be granted once.
 | File | Purpose |
 |---|---|
 | `manifest.json` | Extension manifest (Manifest V3, optional host permissions) |
-| `common.js` | Shared helpers: i18n shorthand, credential storage, URL checks, 401 handling |
+| `common.js` | Shared helpers: i18n shorthand, credential storage, URL checks, server type detection, 401 handling |
 | `background.js` | Context menu, save flow, tag resolution, Nextcloud Login Flow polling, in-page toast injection |
-| `options.html` / `options.js` | Settings UI: backend selection, login, URL storage |
+| `options.html` / `options.js` | Settings UI: URL and login |
 | `save-dialog.html` / `save-dialog.js` | Popup dialog for entering/selecting tags before saving |
 | `i18n.js` | Localization helper |
 | `_locales/` | Translated strings (`en`, `de`) |

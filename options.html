@@ -83,7 +83,7 @@
       line-height: 1.5;
     }
 
-    /* Nextcloud Login Flow button */
+    /* Login button */
     .btn-login {
       width: 100%;
       justify-content: center;
@@ -97,22 +97,9 @@
       background: #006fab;
       box-shadow: 0 2px 8px rgba(0, 130, 201, 0.3);
     }
-
-    /* Test connection link */
-    .btn-test-link {
-      display: block;
-      text-align: center;
-      margin-top: 12px;
-      font-size: 13px;
-      color: #999;
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 0;
-      font-family: inherit;
-      transition: color 0.15s;
-    }
-    .btn-test-link:hover { color: #0082c9; }
+    .btn-login.btn-logout { background: #c62828; }
+    .btn-login.btn-logout:hover { background: #a61f1f; box-shadow: 0 2px 8px rgba(198, 40, 40, 0.3); }
+    .field input[readonly] { color: #777; }
 
     .divider {
       height: 1px;
@@ -121,10 +108,6 @@
     }
 
     /* Buttons */
-    .actions {
-      display: flex;
-      gap: 10px;
-    }
     .btn {
       display: inline-flex;
       align-items: center;
@@ -139,21 +122,6 @@
       white-space: nowrap;
     }
     .btn:disabled { opacity: 0.55; cursor: default; }
-    .btn-primary {
-      background: #0082c9;
-      color: #fff;
-      flex: 1;
-      justify-content: center;
-    }
-    .btn-primary:not(:disabled):hover {
-      background: #006fab;
-      box-shadow: 0 2px 8px rgba(0, 130, 201, 0.3);
-    }
-    .btn-secondary {
-      background: #eef0f3;
-      color: #444;
-    }
-    .btn-secondary:not(:disabled):hover { background: #e0e3e8; }
 
     /* Status message */
     .status {
@@ -200,30 +168,6 @@
     }
     .btn-close-tab:hover { background: #1b4520; }
 
-    /* Backend type selector */
-    .backend-toggle {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 22px;
-    }
-    .backend-toggle label {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 10px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #444;
-      background: #f8f9fa;
-      border: 1.5px solid #dde1e7;
-      border-radius: 9px;
-      cursor: pointer;
-    }
-    .backend-toggle input { width: auto; margin: 0; }
-    .backend-toggle input:checked + span { color: #0082c9; }
-
     .field .reminder-time {
       display: flex;
       align-items: center;
@@ -257,19 +201,7 @@
       </div>
     </div>
 
-    <!-- Backend type -->
-    <div class="backend-toggle">
-      <label>
-        <input type="radio" name="backendKind" id="backendKindNextcloud" value="nextcloud" checked>
-        <span data-i18n="options_backendNextcloud">Nextcloud</span>
-      </label>
-      <label>
-        <input type="radio" name="backendKind" id="backendKindStandalone" value="standalone">
-        <span data-i18n="options_backendStandalone">Standalone server</span>
-      </label>
-    </div>
-
-    <!-- Nextcloud URL -->
+    <!-- Server URL -->
     <div class="field">
       <label for="nextcloudUrl" data-i18n="options_urlLabel">URL to your Merlin instance</label>
       <input
@@ -282,20 +214,11 @@
       <p class="hint" data-i18n="options_urlHint">The base URL of your Merlin instance - either a Nextcloud or a standalone server</p>
     </div>
 
-    <!-- Nextcloud Login Flow -->
+    <!-- Login Flow v2 -->
     <button class="btn btn-login" id="loginFlowBtn" type="button">
-      <span data-i18n="options_loginButton">Login with Nextcloud</span>
+      <span data-i18n="options_loginButtonStandalone">Log in</span>
     </button>
 
-    <!-- Action buttons -->
-    <div class="actions" style="margin-top: 16px;">
-      <button class="btn btn-primary" id="saveBtn" type="button">
-        <span data-i18n="options_saveSettingsButton">Save settings</span>
-      </button>
-    </div>
-    <button class="btn-test-link" id="logoutBtn" type="button" style="display: none;">
-      <span data-i18n="options_logoutButtonShort">Log out</span>
-    </button>
 
     <!-- Quick-choice times for reminders, stored on the server -->
     <div id="reminderSection" hidden>

@@ -330,6 +330,9 @@
   "options_needsPermission": {
     "message": "Merlin braucht die Berechtigung für den Zugriff auf diesen Server, um fortzufahren."
   },
+  "options_noMerlinServer": {
+    "message": "Unter dieser Adresse antwortet kein Merlin-Server. Bitte die URL prüfen."
+  },
   "options_pageTitle": {
     "message": "Merlin"
   },

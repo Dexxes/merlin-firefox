@@ -45,6 +45,49 @@ function isAllowedServerUrl(url) {
   }
 }
 
+// ─── Server type detection ────────────────────────────────────────────────────
+//
+// The user only enters a URL. Whether a Nextcloud with the Merlin app or a
+// standalone Merlin server answers there is asked from the server itself; the
+// result is stored as `backendKind` next to the URL.
+
+const DETECT_TIMEOUT_MS = 10_000;
+
+// The URL as entered and, if it was copied from the address bar of a logged-in
+// Nextcloud (…/index.php/apps/merlin, …/apps/files, …/login), also without
+// that tail. Query and fragment are dropped.
+function serverUrlCandidates(url) {
+  const u = new URL(url);
+  const entered = serverBase(`${u.origin}${u.pathname}`);
+  const trimmed = serverBase(`${u.origin}${u.pathname.replace(/\/(index\.php|apps|login)(\/.*)?$/, '')}`);
+  return [...new Set([entered, trimmed])];
+}
+
+// JSON body of a public GET endpoint, or null if there is no such endpoint.
+// Network errors are thrown.
+async function probeJson(url) {
+  const response = await fetch(url, {
+    credentials: 'omit',
+    signal:      AbortSignal.timeout(DETECT_TIMEOUT_MS),
+  });
+  if (!response.ok) return null;
+  try { return await response.json(); } catch { return null; }
+}
+
+// Returns { url, backendKind } or null when no Merlin server answers at `url`.
+// Requires the host permission for its origin.
+async function detectBackend(url) {
+  for (const base of serverUrlCandidates(url)) {
+    const nextcloud = await probeJson(`${base}/index.php/apps/merlin/api/capabilities`);
+    if (nextcloud?.backend === 'nextcloud') return { url: base, backendKind: 'nextcloud' };
+
+    const standalone = await probeJson(`${base}/api/capabilities`);
+    if (standalone?.backend === 'standalone') return { url: base, backendKind: 'standalone' };
+
+  }
+  return null;
+}
+
 // ─── Server API helpers ───────────────────────────────────────────────────────
 
 function serverBase(url) {
@@ -110,8 +153,8 @@ async function clearCredentials() {
 
 // ─── Auth failure handling ────────────────────────────────────────────────────
 //
-// A single HTTP 401 can have harmless causes (wrong backend type selected,
-// a misconfigured reverse proxy, a short server hiccup). Clearing the
+// A single HTTP 401 can have harmless causes (a misconfigured reverse proxy,
+// a short server hiccup). Clearing the
 // credentials right away would log the user out on every synced device, so
 // they are only cleared after two consecutive 401s. Any successful request
 // resets the counter.

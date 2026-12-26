@@ -6,6 +6,15 @@ All notable changes to Merlin for Firefox are documented here. Format based on
 
 ## [Unreleased]
 
+### Changed
+- Settings: no more choice between Nextcloud and standalone server. The
+  extension asks the server which of the two it is. An address copied from a
+  logged-in Nextcloud (e.g. `…/apps/files`) is shortened to the server URL.
+- The "Save settings" button is gone; "Log in" (or Enter in the URL field)
+  saves the URL.
+- While logged in, the button is red and says "Log out"; the separate log out
+  link is gone and the URL field is read-only.
+
 ### Added
 - Reminders have "Open" and "Dismiss" in a small window that opens with the notification. "Dismiss", like opening the article,
   removes the reminder for all devices. A reminder disappears one hour after its
