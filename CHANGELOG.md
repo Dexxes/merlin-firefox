@@ -7,6 +7,9 @@ All notable changes to Merlin for Firefox are documented here. Format based on
 ## [Unreleased]
 
 ### Changed
+- A link to a site Merlin cannot read is reported right away and not sent to
+  the server. Saving an open page still works, because its content is sent
+  along. Needs the matching merlin-nextcloud or standalone server.
 - Settings: no more choice between Nextcloud and standalone server. The
   extension asks the server which of the two it is. An address copied from a
   logged-in Nextcloud (e.g. `…/apps/files`) is shortened to the server URL.
