@@ -15,7 +15,7 @@
     "message": "Link speichern und erinnern…"
   },
   "contextMenu_saveLinkWithTags": {
-    "message": "Link mit Tags speichern…"
+    "message": "Link mit Tags/Erinnerung speichern…"
   },
   "contextMenu_saveMail": {
     "message": "Mail an Merlin senden"
@@ -24,10 +24,10 @@
     "message": "Mailinhalt an Merlin senden"
   },
   "contextMenu_saveMailContentWithTags": {
-    "message": "Mailinhalt mit Tags speichern…"
+    "message": "Mailinhalt mit Tags/Erinnerung speichern…"
   },
   "contextMenu_saveMailWithTags": {
-    "message": "Mail mit Tags speichern…"
+    "message": "Mail mit Tags/Erinnerung speichern…"
   },
   "contextMenu_savePage": {
     "message": "Seite in Merlin speichern"
@@ -36,7 +36,7 @@
     "message": "Seite speichern und erinnern…"
   },
   "contextMenu_savePageWithTags": {
-    "message": "Seite mit Tags speichern…"
+    "message": "Seite mit Tags/Erinnerung speichern…"
   },
   "contextMenu_saveWithOptions": {
     "message": "+ Tags/Erinnerung speichern"
@@ -501,6 +501,9 @@
   "reminders_custom": {
     "message": "Eigener Zeitpunkt"
   },
+  "reminders_dismiss": {
+    "message": "Ignorieren"
+  },
   "reminders_label": {
     "message": "Erinnern"
   },
@@ -512,6 +515,9 @@
   },
   "reminders_off": {
     "message": "Aus"
+  },
+  "reminders_open": {
+    "message": "Öffnen"
   },
   "reminders_saveFailed": {
     "message": "Der Artikel ist gespeichert, die Erinnerung konnte aber nicht angelegt werden."

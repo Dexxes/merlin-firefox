@@ -15,7 +15,7 @@
     "message": "Save link and remind me…"
   },
   "contextMenu_saveLinkWithTags": {
-    "message": "Save link with tags…"
+    "message": "Save link with tags/reminder…"
   },
   "contextMenu_saveMail": {
     "message": "Send email to Merlin"
@@ -24,10 +24,10 @@
     "message": "Send email content to Merlin"
   },
   "contextMenu_saveMailContentWithTags": {
-    "message": "Save email content with tags…"
+    "message": "Save email content with tags/reminder…"
   },
   "contextMenu_saveMailWithTags": {
-    "message": "Save email with tags…"
+    "message": "Save email with tags/reminder…"
   },
   "contextMenu_savePage": {
     "message": "Save page to Merlin"
@@ -36,7 +36,7 @@
     "message": "Save page and remind me…"
   },
   "contextMenu_savePageWithTags": {
-    "message": "Save page with tags…"
+    "message": "Save page with tags/reminder…"
   },
   "contextMenu_saveWithOptions": {
     "message": "+ Save with tags/reminder"
@@ -501,6 +501,9 @@
   "reminders_custom": {
     "message": "Pick date & time"
   },
+  "reminders_dismiss": {
+    "message": "Dismiss"
+  },
   "reminders_label": {
     "message": "Remind me"
   },
@@ -512,6 +515,9 @@
   },
   "reminders_off": {
     "message": "Off"
+  },
+  "reminders_open": {
+    "message": "Open"
   },
   "reminders_saveFailed": {
     "message": "The article is saved, but the reminder could not be set."
