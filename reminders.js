@@ -279,8 +279,9 @@ async function showReminder(item) {
   const options = {
     type:    'basic',
     iconUrl: reminderExt.runtime.getURL('icons/icon-128.png'),
-    title:   item.title || item.url || 'Merlin',
-    message: t('reminders_notificationMessage'),
+    title:   'Merlin',
+    // The sentence ends with a colon; what was saved follows.
+    message: `${t('reminders_notificationMessage')} ${item.title || item.url || ''}`,
   };
   if (reminderHasButtons) {
     await reminderExt.notifications.create(id, {

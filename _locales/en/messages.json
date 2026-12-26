@@ -511,7 +511,7 @@
     "message": "Next week"
   },
   "reminders_notificationMessage": {
-    "message": "Your saved article is waiting for you."
+    "message": "You asked me to remind you of this:"
   },
   "reminders_off": {
     "message": "Off"
