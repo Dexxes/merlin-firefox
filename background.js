@@ -184,7 +184,7 @@ browser.runtime.onStartup.addListener(resumeBackgroundLoginPoll);
 async function cancelBackgroundLoginPoll() {
   _lfStopTimer();
   await browser.alarms.clear(LOGIN_POLL_ALARM);
-  await browser.storage.local.remove('_merlinLoginFlow');
+  await browser.storage.local.remove(['_merlinLoginFlow', '_merlinResumeSave']);
   await browser.storage.local.set({ _merlinLoginFlowResult: { cancelled: true } });
 }
 
@@ -235,7 +235,10 @@ async function _lfFinish({ creds, serverUrl, backendKind, error }) {
   });
 
   // Return to the settings: focuses an open options page or opens a new one.
-  browser.runtime.openOptionsPage().catch(() => {});
+  await browser.runtime.openOptionsPage().catch(() => {});
+
+  // After the settings, so the tag dialog ends up in front of them.
+  await resumeSave();
 }
 
 registerReminderListeners();
@@ -300,6 +303,7 @@ browser.windows.onRemoved.addListener((windowId) => {
 });
 browser.runtime.onStartup.addListener(() => {
   removePendingSaves(() => true).catch(() => {});
+  browser.storage.local.remove('_merlinResumeSave').catch(() => {});
 });
 
 // ─── Save with tags (called from the save dialog) ─────────────────────────────
@@ -391,11 +395,19 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
   const tabId = tab?.id;
   if (!url) return;
 
+  await startSave({ url, tabId, isPage, withOptions, windowId: tab?.windowId });
+});
+
+// Saves right away or opens the dialog, as the clicked menu entry asked for.
+async function startSave(request) {
+  const { url, tabId, isPage, withOptions, windowId } = request;
+
   const creds = await getCredentials();
   const { nextcloudUrl, username, appPassword } = creds;
 
   // No credentials yet → show flyout + open settings
   if (!nextcloudUrl || !username || !appPassword) {
+    await keepForLogin(request);
     await injectFlyout(tabId, t('notification_configureCredentials'), 'error');
     // Brief pause so the flyout is visible before the new tab opens
     await sleep(700);
@@ -405,6 +417,7 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
 
   // Older installs may still have an http:// URL stored.
   if (!isAllowedServerUrl(nextcloudUrl)) {
+    await keepForLogin(request);
     await injectFlyout(tabId, t('flyout_httpBlocked'), 'error');
     browser.runtime.openOptionsPage();
     return;
@@ -417,6 +430,7 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
   // and point the user to the settings if it is missing.
   const origin = originPatternFor(nextcloudUrl);
   if (origin && !(await browser.permissions.contains({ origins: [origin] }))) {
+    await keepForLogin(request);
     await injectFlyout(tabId, t('notification_needsPermission'), 'error');
     browser.runtime.openOptionsPage();
     return;
@@ -441,7 +455,7 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
 
   try {
     const size = { width: 460, height: 740 };
-    const pos  = await centeredPosition(size, tab?.windowId);
+    const pos  = await centeredPosition(size, windowId);
     const win  = await browser.windows.create({
       url:  browser.runtime.getURL(`save-dialog.html?id=${encodeURIComponent(saveId)}`),
       type: 'popup',
@@ -464,7 +478,26 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
     const html = isPage ? await captureTabHtml(tabId) : null;
     await saveToMerlin({ ...creds, url, html, tabId, tags: [] });
   }
-});
+}
+
+// ─── Saving after a login ─────────────────────────────────────────────────────
+//
+// A click while not logged in is kept, so the login leads to what was asked
+// for. In storage.local, because the event page may unload during the login.
+
+const RESUME_KEY    = '_merlinResumeSave';
+const RESUME_MAX_MS = 20 * 60 * 1000;
+
+async function keepForLogin(request) {
+  await browser.storage.local.set({ [RESUME_KEY]: { ...request, at: Date.now() } });
+}
+
+async function resumeSave() {
+  const { [RESUME_KEY]: kept } = await browser.storage.local.get(RESUME_KEY);
+  if (!kept) return;
+  await browser.storage.local.remove(RESUME_KEY);
+  if (Date.now() - kept.at <= RESUME_MAX_MS) await startSave(kept);
+}
 
 // ─── Dialog position ──────────────────────────────────────────────────────────
 

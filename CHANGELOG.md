@@ -4,6 +4,12 @@ All notable changes to Merlin for Firefox are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning based on
 [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- Saving while not logged in is resumed after the login: the tag/reminder dialog
+  opens (or the article is saved) without clicking again.
+
 ## [1.4.0] - 2026-12-26
 
 ### Added
