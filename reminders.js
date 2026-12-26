@@ -3,7 +3,13 @@
 // Reminders, shared by the background script, the save dialog and the options
 // page. The Merlin server holds the list; every device schedules its own
 // notifications. This extension re-reads the list every few minutes while the
-// browser runs. The file is identical in merlin-chromium and merlin-firefox.
+// browser runs. The file is identical in merlin-chromium, merlin-firefox and
+// merlin-thunderbird.
+//
+// A reminder lives for one hour after its time. "Dismiss" removes it for all
+// devices; every other device withdraws its notification with the next sync.
+// Chrome puts "Open" and "Dismiss" on the notification itself. Firefox and
+// Thunderbird can't, so they open a small window (reminder.html) with both.
 //
 // Uses serverBase(), basicAuthHeader(), isAllowedServerUrl(), getCredentials()
 // and t() from common.js.
@@ -15,6 +21,14 @@ const REMINDER_SYNC_ALARM     = 'merlin-reminders-sync';
 const REMINDER_SYNC_MINUTES   = 5;
 const REMINDER_HINT_MS        = 30 * 60 * 1000;
 const REMINDER_TIMEOUT_MS     = 10_000;
+const REMINDER_LIFETIME_MS    = 60 * 60 * 1000;
+
+// Only Firefox and Thunderbird have getBrowserInfo().
+const reminderHasButtons = typeof reminderExt.runtime.getBrowserInfo !== 'function';
+
+function reminderExpired(remindAt) {
+  return remindAt * 1000 <= Date.now() - REMINDER_LIFETIME_MS;
+}
 
 const REMINDER_TIME_DEFAULTS = {
   reminderEveningTime:  '18:00',
@@ -92,6 +106,9 @@ async function _syncReminders() {
     return false;
   }
 
+  // Offline too, nothing older than an hour stays on screen.
+  await withdrawReminders(item => !reminderExpired(item.remindAt));
+
   const response = await reminderFetch(creds, '/reminders');
   if (response.status === 404) {
     // Older server without reminders.
@@ -103,9 +120,17 @@ async function _syncReminders() {
   if (!Array.isArray(reminders)) return false;
 
   const { _merlinReminders: previous = {} } = await reminderExt.storage.local.get('_merlinReminders');
+  // Dismissed here while the server could not be reached: send it again.
+  const dismissed = await sendDismissed(creds);
+
   const next = {};
-  for (const item of reminders) next[item.articleId] = item;
+  for (const item of reminders) {
+    if (dismissed[item.articleId] !== item.remindAt && !reminderExpired(item.remindAt)) next[item.articleId] = item;
+  }
   await reminderExt.storage.local.set({ _merlinReminders: next, _merlinRemindersSupported: true });
+
+  // Removed, moved or dismissed on another device.
+  await withdrawReminders(item => next[item.articleId]?.remindAt === item.remindAt);
 
   for (const alarm of await reminderExt.alarms.getAll()) {
     if (alarm.name.startsWith(REMINDER_PREFIX) && !next[alarm.name.slice(REMINDER_PREFIX.length)]) {
@@ -167,13 +192,83 @@ async function clearReminders() {
   for (const alarm of await reminderExt.alarms.getAll()) {
     if (alarm.name.startsWith(REMINDER_PREFIX)) await reminderExt.alarms.clear(alarm.name);
   }
-  await reminderExt.storage.local.remove(
-    ['_merlinReminders', '_merlinRemindersNotified', '_merlinReminderTimes', '_merlinRemindersSupported']);
+  await withdrawReminders(() => false);
+  await reminderExt.storage.local.remove(['_merlinReminders', '_merlinRemindersNotified',
+    '_merlinRemindersDismissed', '_merlinReminderTimes', '_merlinRemindersSupported']);
+}
+
+// ─── Dismiss ──────────────────────────────────────────────────────────────────
+
+// Takes back every notification that was shown and that `keep` rejects. The
+// reminder window closes itself when its entry disappears from storage.
+async function withdrawReminders(keep) {
+  const { _merlinRemindersNotified: notified = {} } =
+    await reminderExt.storage.local.get('_merlinRemindersNotified');
+  let changed = false;
+  for (const [articleId, remindAt] of Object.entries(notified)) {
+    if (keep({ articleId: Number(articleId), remindAt })) continue;
+    await reminderExt.notifications.clear(`${REMINDER_PREFIX}${articleId}`);
+    delete notified[articleId];
+    changed = true;
+  }
+  if (changed) await reminderExt.storage.local.set({ _merlinRemindersNotified: notified });
+}
+
+// DELETE with `remindAt`: a reminder set anew in the meantime stays.
+async function deleteReminderOnServer(creds, articleId, remindAt) {
+  try {
+    const response = await reminderFetch(creds,
+      `/articles/${encodeURIComponent(articleId)}/reminder?remindAt=${remindAt}`, { method: 'DELETE' });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+// Returns what was dismissed, sent or not, so the caller can leave it out.
+async function sendDismissed(creds) {
+  const { _merlinRemindersDismissed: dismissed = {} } =
+    await reminderExt.storage.local.get('_merlinRemindersDismissed');
+  const open = {};
+  for (const [articleId, remindAt] of Object.entries(dismissed)) {
+    if (!reminderExpired(remindAt) && !(await deleteReminderOnServer(creds, articleId, remindAt))) {
+      open[articleId] = remindAt;
+    }
+  }
+  await reminderExt.storage.local.set({ _merlinRemindersDismissed: open });
+  return dismissed;
+}
+
+// Marks a reminder as done on all devices.
+async function dismissReminder(articleId, remindAt) {
+  const { _merlinReminders: list = {}, _merlinRemindersDismissed: dismissed = {} } =
+    await reminderExt.storage.local.get(['_merlinReminders', '_merlinRemindersDismissed']);
+  const at = remindAt ?? list[articleId]?.remindAt;
+  if (at === undefined) return;
+  if (list[articleId]?.remindAt === at) {
+    delete list[articleId];
+    await reminderExt.alarms.clear(`${REMINDER_PREFIX}${articleId}`);
+  }
+  dismissed[articleId] = at;
+  await reminderExt.storage.local.set({ _merlinReminders: list, _merlinRemindersDismissed: dismissed });
+  await withdrawReminders(item => item.articleId !== Number(articleId) || item.remindAt !== at);
+
+  const creds = await getCredentials();
+  if (reminderCredentialsComplete(creds)) await sendDismissed(creds);
+}
+
+// Opens the article in the Merlin web reader; that dismisses a due reminder.
+async function openReminder(articleId, remindAt) {
+  const creds = await getCredentials();
+  if (!creds.nextcloudUrl) return;
+  await reminderExt.tabs.create({ url: `${reminderWebBase(creds)}/#article-${articleId}` });
+  await dismissReminder(articleId, remindAt);
 }
 
 // ─── Notifications ────────────────────────────────────────────────────────────
 
 async function showReminder(item) {
+  if (reminderExpired(item.remindAt)) return;
   const { _merlinRemindersNotified: notified = {} } =
     await reminderExt.storage.local.get('_merlinRemindersNotified');
   if (notified[item.articleId] === item.remindAt) return;
@@ -184,16 +279,27 @@ async function showReminder(item) {
   const options = {
     type:    'basic',
     iconUrl: reminderExt.runtime.getURL('icons/icon-128.png'),
-    title:   item.title || item.url || 'Merlin',
-    message: t('reminders_notificationMessage'),
+    title:   'Merlin',
+    // The sentence ends with a colon; what was saved follows.
+    message: `${t('reminders_notificationMessage')} ${item.title || item.url || ''}`,
   };
-  try {
-    // Keeps the notification up until it is dismissed. Firefox rejects the
-    // property.
-    await reminderExt.notifications.create(id, { ...options, requireInteraction: true });
-  } catch {
-    await reminderExt.notifications.create(id, options);
+  if (reminderHasButtons) {
+    await reminderExt.notifications.create(id, {
+      ...options,
+      // Keeps the notification up until it is dismissed.
+      requireInteraction: true,
+      buttons: [{ title: t('reminders_open') }, { title: t('reminders_dismiss') }],
+    });
+    return;
   }
+  await reminderExt.notifications.create(id, options);
+  await reminderExt.windows.create({
+    url:    reminderExt.runtime.getURL(`reminder.html?id=${item.articleId}&at=${item.remindAt}`),
+    type:   'popup',
+    width:  420,
+    height: 220,
+    allowScriptsToClose: true,
+  });
 }
 
 async function onReminderAlarm(alarm) {
@@ -210,13 +316,24 @@ async function onReminderAlarm(alarm) {
   if (item && item.remindAt * 1000 <= Date.now() + 60_000) await showReminder(item);
 }
 
-// A click opens the article in the Merlin web reader.
+// A click on the notification itself opens the article.
 async function onReminderNotificationClick(id) {
   if (!id.startsWith(REMINDER_PREFIX)) return;
-  const creds = await getCredentials();
-  if (!creds.nextcloudUrl) return;
-  await reminderExt.tabs.create({ url: `${reminderWebBase(creds)}/#article-${id.slice(REMINDER_PREFIX.length)}` });
-  await reminderExt.notifications.clear(id);
+  await openReminder(id.slice(REMINDER_PREFIX.length));
+}
+
+async function onReminderButtonClick(id, button) {
+  if (!id.startsWith(REMINDER_PREFIX)) return;
+  const articleId = id.slice(REMINDER_PREFIX.length);
+  if (button === 0) await openReminder(articleId);
+  else await dismissReminder(articleId);
+}
+
+// Buttons of the reminder window.
+function onReminderMessage(msg, sender) {
+  if (sender.id !== reminderExt.runtime.id || msg.type !== 'merlin:reminderAction') return;
+  if (msg.action === 'open') openReminder(msg.articleId, msg.remindAt);
+  else dismissReminder(msg.articleId, msg.remindAt);
 }
 
 async function scheduleReminderSync() {
@@ -230,6 +347,8 @@ async function scheduleReminderSync() {
 function registerReminderListeners() {
   reminderExt.alarms.onAlarm.addListener(onReminderAlarm);
   reminderExt.notifications.onClicked.addListener(onReminderNotificationClick);
+  if (reminderHasButtons) reminderExt.notifications.onButtonClicked.addListener(onReminderButtonClick);
+  else reminderExt.runtime.onMessage.addListener(onReminderMessage);
   reminderExt.runtime.onStartup.addListener(syncReminders);
   reminderExt.runtime.onInstalled.addListener(syncReminders);
   scheduleReminderSync().catch(() => {});

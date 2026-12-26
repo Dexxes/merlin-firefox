@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" data-i18n-title="reminders_settingsTitle">
+<head>
+  <meta charset="UTF-8">
+  <title>Merlin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+                   'Helvetica Neue', Arial, sans-serif;
+      background: #fff;
+      color: #222;
+      padding: 18px 20px;
+    }
+    h1 { font-size: 15px; margin-bottom: 16px; overflow-wrap: anywhere; }
+    p { font-size: 13px; color: #555; margin-bottom: 6px; }
+    .actions { display: flex; gap: 8px; justify-content: flex-end; }
+    button {
+      font: inherit;
+      font-size: 13px;
+      padding: 7px 16px;
+      border-radius: 8px;
+      border: 1px solid #c9ccd1;
+      background: #fff;
+      color: #222;
+      cursor: pointer;
+    }
+    #openBtn { background: #2b6cb0; border-color: #2b6cb0; color: #fff; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #1e1f22; color: #eee; }
+      p { color: #b5b8bd; }
+      button { background: #2b2d31; border-color: #4a4d53; color: #eee; }
+    }
+  </style>
+</head>
+<body>
+  <p data-i18n="reminders_notificationMessage"></p>
+  <h1 id="title">Merlin</h1>
+  <div class="actions">
+    <button id="dismissBtn" type="button" data-i18n="reminders_dismiss"></button>
+    <button id="openBtn" type="button" data-i18n="reminders_open"></button>
+  </div>
+  <script src="i18n.js"></script>
+  <script src="reminder.js"></script>
+</body>
+</html>
