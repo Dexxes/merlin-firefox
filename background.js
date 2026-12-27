@@ -6,13 +6,7 @@
 
 const MENU_ID_SAVE         = 'merlin-save';
 const MENU_ID_SAVE_OPTIONS = 'merlin-save-options';
-// Upper bound for the page HTML sent along with a page save. Larger pages
-// (e.g. with embedded data: images) are saved by URL only, and the server
-// fetches them itself.
-const MAX_HTML_BYTES = 10 * 1024 * 1024;
-
-// Request timeouts. Saving gets more time because it may upload up to
-// 10 MB of HTML.
+// Request timeouts. Saving gets more time because it uploads the page HTML.
 const SAVE_TIMEOUT_MS = 60_000;
 const TAGS_TIMEOUT_MS = 10_000;
 
@@ -338,15 +332,9 @@ async function captureTabHtml(tabId) {
   try {
     const results = await browser.scripting.executeScript({
       target: { tabId },
-      // Runs in the page. Pages over the limit return null and are saved by
-      // URL only. The UTF-16 length is never larger than the UTF-8 byte
-      // size, hence the cheap pre-check.
-      func: (maxBytes) => {
-        const html = document.documentElement.outerHTML;
-        if (html.length > maxBytes) return null;
-        return new Blob([html]).size > maxBytes ? null : html;
-      },
-      args: [MAX_HTML_BYTES],
+      // Runs in the page. No size limit: if the server's web server refuses
+      // the request body (HTTP 413), the save is retried with the URL only.
+      func: () => document.documentElement.outerHTML,
     });
     return results?.[0]?.result ?? null;
   } catch {
@@ -633,17 +621,27 @@ async function saveToMerlin({ nextcloudUrl, username, appPassword, backendKind, 
   // Catches what the list check cannot see (e.g. short links).
   else if (backendKind === 'standalone') body.rejectUnsupported = true;
 
+  const post = () => fetch(apiUrl, {
+    method:  'POST',
+    headers: {
+      'Authorization': authHeader,
+      'Content-Type':  'application/json',
+    },
+    body:   JSON.stringify(body),
+    signal: AbortSignal.timeout(SAVE_TIMEOUT_MS),
+  });
+
   let response;
+  let droppedHtml = false;
   try {
-    response = await fetch(apiUrl, {
-      method:  'POST',
-      headers: {
-        'Authorization': authHeader,
-        'Content-Type':  'application/json',
-      },
-      body:   JSON.stringify(body),
-      signal: AbortSignal.timeout(SAVE_TIMEOUT_MS),
-    });
+    response = await post();
+    // A web server or proxy in front of Merlin limits the request size. Save
+    // the URL anyway; the server then fetches the page itself.
+    if (response.status === 413 && body.html) {
+      delete body.html;
+      droppedHtml = true;
+      response = await post();
+    }
   } catch (networkError) {
     const message = networkError?.name === 'TimeoutError'
       ? t('flyout_timeout')
@@ -682,6 +680,7 @@ async function saveToMerlin({ nextcloudUrl, username, appPassword, backendKind, 
   } else {
     message = t('flyout_addedToReadingList');
   }
+  if (droppedHtml) message = `${message} ${t('flyout_savedWithoutContent')}`;
   let state = 'success';
   if (remindAt) {
     // The article stays saved even if the reminder fails.
