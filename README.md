@@ -1,6 +1,6 @@
 # Merlin for Firefox
 
-[![Merlin – Get the extension](store/get-extension-en.svg)](https://reviewers.addons.thunderbird.net/en-CA/thunderbird/addon/merlin/)
+[![Merlin – Get the extension](store/get-extension-en.svg)](https://addons.mozilla.org/firefox/addon/merlin-read-it-later/)
 
 A Firefox extension for saving links and pages to Merlin, a
 cross-platform read-it-later app backed by either a Nextcloud instance
@@ -95,10 +95,16 @@ contain some messages this extension does not use.
 ## Data handling
 
 The extension declares `browsingActivity` and `websiteContent` in
-`data_collection_permissions`: when you save, it sends the URL (and for page saves the
-rendered HTML) to the Merlin server you configured. Nothing is sent
-anywhere else, and nothing is sent without a context-menu click.
+`data_collection_permissions`. It only talks to the Merlin server you configured:
+
+- **When you save**, it sends the URL, for page saves also the rendered HTML, and
+  the tags and reminder time you picked. Pages and links are never sent without a
+  context-menu click.
+- **In the background**, while you are logged in, it syncs reminders and their
+  quick-pick times with your server every 5 minutes.
+
+See [PRIVACY.md](PRIVACY.md) (German) for the full privacy policy.
 
 ## License
 
-AGPL-3.0-or-later — see [LICENCE.md](LICENCE.md).
+AGPL-3.0-or-later — see [LICENCE.md](LICENCE.md) and [LICENSE](LICENSE).

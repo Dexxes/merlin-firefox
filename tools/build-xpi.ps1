@@ -35,9 +35,11 @@ $version = $manifest.version
 if (-not $version) { throw "manifest.json has no 'version' field" }
 
 # Files/directories to include in the .xpi. Everything else (README, CHANGELOG,
-# LICENCE, tools/, build/, .git*) is excluded.
+# tools/, build/, .git*) is excluded.
 $includeFiles = @(
     'manifest.json',
+    'LICENSE',
+    'LICENCE.md',
     'reminders.js',
     'common.js',
     'background.js',
