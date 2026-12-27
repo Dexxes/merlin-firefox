@@ -4,11 +4,14 @@ All notable changes to Merlin for Firefox are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning based on
 [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [1.4.2]
 
 ### Changed
 - Page HTML has no size limit any more. If a web server or proxy refuses the
   request (HTTP 413), the page is saved by URL only and the message says so.
+- A link to a site Merlin cannot read is reported right away and not sent to
+  the server. Saving an open page still works, because its content is sent
+  along. Needs the matching merlin-nextcloud or standalone server.
 - Settings: no more choice between Nextcloud and standalone server. The
   extension asks the server which of the two it is. An address copied from a
   logged-in Nextcloud (e.g. `…/apps/files`) is shortened to the server URL.

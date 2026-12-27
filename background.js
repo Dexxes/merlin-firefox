@@ -436,6 +436,15 @@ async function startSave(request) {
     return;
   }
 
+  // A link is saved by URL only: report an unsupported site before the dialog.
+  if (!isPage) {
+    const domain = await unsupportedDomain(creds, url);
+    if (domain) {
+      await injectFlyout(tabId, t('flyout_unsupportedSite', [domain]), 'error');
+      return;
+    }
+  }
+
   // ── Save with tags/reminder — open dialog ────────────────────────────────────────────
   const saveId = crypto.randomUUID();
   const key    = pendingSaveKey(saveId);
@@ -584,6 +593,14 @@ async function saveToMerlin({ nextcloudUrl, username, appPassword, backendKind, 
     return;
   }
 
+  if (!html) {
+    const domain = await unsupportedDomain({ nextcloudUrl, username, appPassword, backendKind }, url);
+    if (domain) {
+      await injectFlyout(tabId, t('flyout_unsupportedSite', [domain]), 'error');
+      return;
+    }
+  }
+
   const authHeader = basicAuthHeader(username, appPassword);
   let failedTags = [];
 
@@ -601,6 +618,8 @@ async function saveToMerlin({ nextcloudUrl, username, appPassword, backendKind, 
     if (tags && tags.length > 0) body.tags = tags;
   }
   if (html) body.html = html;
+  // Catches what the list check cannot see (e.g. short links).
+  else if (backendKind === 'standalone') body.rejectUnsupported = true;
 
   const post = () => fetch(apiUrl, {
     method:  'POST',
@@ -637,9 +656,8 @@ async function saveToMerlin({ nextcloudUrl, username, appPassword, backendKind, 
     return;
   }
   if (!response.ok) {
-    // The Nextcloud backend rejects known unscrapable domains (see
-    // content-filters/$unsupported.xml there) synchronously. merlin-server
-    // may not know this error shape (yet) — then the generic branch applies.
+    // The server rejects known unscrapable domains (see
+    // content-filters/$unsupported.xml in merlin-nextcloud) synchronously.
     let payload = null;
     try { payload = await response.clone().json(); } catch { /* no JSON body */ }
     if (payload && payload.error === 'unsupported_site' && payload.domain) {
