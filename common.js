@@ -105,6 +105,29 @@ function tagsEndpoint(url, backendKind) {
   return `${serverBase(url)}${prefix}/tags`;
 }
 
+// Domain of `url` if the server lists it as unsupported, else null. Such a URL
+// is not sent at all, only a save with the page's HTML is. If the list cannot
+// be loaded, the server still rejects the save.
+async function unsupportedDomain({ nextcloudUrl, username, appPassword, backendKind }, url) {
+  const prefix = backendKind === 'standalone' ? '/api' : '/index.php/apps/merlin/api';
+  try {
+    const response = await fetch(`${serverBase(nextcloudUrl)}${prefix}/unsupported-sites`, {
+      headers: { 'Authorization': basicAuthHeader(username, appPassword) },
+      signal:  AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return null;
+    const { domains } = await response.json();
+    // Matched like the server does: without "www.", exactly or through a
+    // wildcard entry "_.<parent domain>".
+    const host = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+    const labels = host.split('.');
+    const candidates = [host, ...labels.slice(1, -1).map((_, i) => `_.${labels.slice(i + 1).join('.')}`)];
+    return candidates.some(c => domains.includes(c)) ? host : null;
+  } catch {
+    return null;
+  }
+}
+
 // The tag API may answer with a bare array or wrap it in { tags } / { data }.
 function normalizeTagList(data) {
   if (Array.isArray(data)) return data;
