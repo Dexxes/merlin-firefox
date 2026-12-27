@@ -96,7 +96,7 @@ contain some messages this extension does not use.
 
 The extension declares `browsingActivity` and `websiteContent` in
 `data_collection_permissions`: when you save, it sends the URL (and for page saves the
-rendered HTML, up to 10 MB) to the Merlin server you configured. Nothing is sent
+rendered HTML) to the Merlin server you configured. Nothing is sent
 anywhere else, and nothing is sent without a context-menu click.
 
 ## License

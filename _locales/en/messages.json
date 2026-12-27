@@ -136,6 +136,9 @@
   "flyout_noMailSelected": {
     "message": "No email selected."
   },
+  "flyout_savedWithoutContent": {
+    "message": "The server rejected the page content (HTTP 413), only the address was saved."
+  },
   "flyout_saving": {
     "message": "Saving to Merlin…"
   },

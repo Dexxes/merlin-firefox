@@ -7,6 +7,8 @@ All notable changes to Merlin for Firefox are documented here. Format based on
 ## [Unreleased]
 
 ### Changed
+- Page HTML has no size limit any more. If a web server or proxy refuses the
+  request (HTTP 413), the page is saved by URL only and the message says so.
 - Settings: no more choice between Nextcloud and standalone server. The
   extension asks the server which of the two it is. An address copied from a
   logged-in Nextcloud (e.g. `…/apps/files`) is shortened to the server URL.
