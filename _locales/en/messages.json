@@ -39,7 +39,7 @@
     "message": "Save page with tags/reminder…"
   },
   "contextMenu_saveWithOptions": {
-    "message": "+ Save with tags/reminder"
+    "message": "Save with tags/reminder…"
   },
   "contextMenu_sendLink": {
     "message": "Send link to Merlin"
@@ -76,7 +76,7 @@
     }
   },
   "flyout_authFailed": {
-    "message": "Authentication failed — check your app password."
+    "message": "Login failed – you have been logged out. Please log in again in the settings."
   },
   "flyout_authFailedRetry": {
     "message": "Login rejected by the server. If this happens again, you will be logged out."
@@ -137,7 +137,7 @@
     "message": "No email selected."
   },
   "flyout_savedWithoutContent": {
-    "message": "The server rejected the page content (HTTP 413), only the address was saved."
+    "message": "The server rejected the page content (HTTP 413); only the URL was saved."
   },
   "flyout_saving": {
     "message": "Saving to Merlin…"
@@ -202,7 +202,7 @@
     "message": "Merlin…"
   },
   "notification_needsPermission": {
-    "message": "Merlin needs permission for this server — please log in again in the settings."
+    "message": "Merlin needs permission for this server – please log in again in the settings."
   },
   "notification_savedTitle": {
     "message": "Merlin: Saved ✓"
@@ -301,13 +301,13 @@
     "message": "Logged out. Credentials removed from this device."
   },
   "options_loggedOutWelcome": {
-    "message": "Logged out. Enter your URL and click \"Login with Nextcloud\" to get started."
+    "message": "Logged out. Enter your URL and click “Log in with Nextcloud” to get started."
   },
   "options_loggedOutWelcomeStandalone": {
-    "message": "Logged out. Enter your server URL and click \"Log in\" to get started."
+    "message": "Logged out. Enter your server URL and click “Log in” to get started."
   },
   "options_loginButton": {
-    "message": "Login with Nextcloud"
+    "message": "Log in with Nextcloud"
   },
   "options_loginButtonStandalone": {
     "message": "Log in"
@@ -334,7 +334,7 @@
     "message": "Merlin needs permission to access this server to continue."
   },
   "options_noMerlinServer": {
-    "message": "No Merlin server answers at this address. Please check the URL."
+    "message": "No Merlin server answers at this URL. Please check the URL."
   },
   "options_pageTitle": {
     "message": "Merlin"
@@ -349,19 +349,19 @@
     "message": "Enter your URL first."
   },
   "options_securityHint": {
-    "message": "Manage app passwords in Nextcloud →"
+    "message": "Manage app access →"
   },
   "options_securityLink": {
-    "message": "Settings → Security → App passwords"
+    "message": "Open security settings"
   },
   "options_sourceCodeLink": {
     "message": "Source code on GitHub"
   },
   "options_testAuthFailed": {
-    "message": "Authentication failed. Please log in again via \"Login with Nextcloud\"."
+    "message": "Authentication failed. Please log in again via “Log in with Nextcloud”."
   },
   "options_testAuthFailedStandalone": {
-    "message": "Authentication failed. Please log in again via \"Log in\"."
+    "message": "Authentication failed. Please log in again via “Log in”."
   },
   "options_testButton": {
     "message": "Test connection"
@@ -398,13 +398,13 @@
     "message": "The URL was changed. Please log in with the new URL first."
   },
   "options_urlHint": {
-    "message": "The base URL of your Merlin instance - either a Nextcloud or a standalone server"
+    "message": "The base URL of your Merlin instance – either a Nextcloud or a standalone server"
   },
   "options_urlHintShort": {
     "message": "The base URL of your Nextcloud instance (no trailing slash needed)"
   },
   "options_urlLabel": {
-    "message": "URL to your Merlin instance"
+    "message": "URL of your Merlin instance"
   },
   "options_urlPlaceholder": {
     "message": "cloud.example.com"
@@ -413,16 +413,16 @@
     "message": "https://cloud.example.com"
   },
   "options_urlSaved": {
-    "message": "URL saved. Use \"Login with Nextcloud\" to authenticate."
+    "message": "URL saved. Use “Log in with Nextcloud” to authenticate."
   },
   "options_urlSavedStandalone": {
-    "message": "URL saved. Use \"Log in\" to authenticate."
+    "message": "URL saved. Use “Log in” to authenticate."
   },
   "options_welcome": {
-    "message": "Welcome! Enter your URL and click \"Login with Nextcloud\" to get started."
+    "message": "Welcome! Enter your URL and click “Log in with Nextcloud” to get started."
   },
   "options_welcomeStandalone": {
-    "message": "Welcome! Enter your server URL and click \"Log in\" to get started."
+    "message": "Welcome! Enter your server URL and click “Log in” to get started."
   },
   "passphrase_activeHint": {
     "message": "Encrypted sync is active."

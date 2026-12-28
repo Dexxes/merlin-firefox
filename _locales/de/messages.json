@@ -39,7 +39,7 @@
     "message": "Seite mit Tags/Erinnerung speichern…"
   },
   "contextMenu_saveWithOptions": {
-    "message": "+ Tags/Erinnerung speichern"
+    "message": "Speichern mit Tags/Erinnerung…"
   },
   "contextMenu_sendLink": {
     "message": "Link an Merlin senden"
@@ -76,7 +76,7 @@
     }
   },
   "flyout_authFailed": {
-    "message": "Authentifizierung fehlgeschlagen — App-Passwort prüfen."
+    "message": "Anmeldung fehlgeschlagen – du wurdest abgemeldet. Bitte in den Einstellungen neu anmelden."
   },
   "flyout_authFailedRetry": {
     "message": "Anmeldung vom Server abgelehnt. Passiert das erneut, wirst du abgemeldet."
@@ -137,7 +137,7 @@
     "message": "Keine Mail ausgewählt."
   },
   "flyout_savedWithoutContent": {
-    "message": "Der Server hat den Seiteninhalt abgelehnt (HTTP 413), nur die Adresse wurde gespeichert."
+    "message": "Der Server hat den Seiteninhalt abgelehnt (HTTP 413), nur die URL wurde gespeichert."
   },
   "flyout_saving": {
     "message": "Wird an Merlin geschickt…"
@@ -184,7 +184,7 @@
     "message": "Mail an Merlin senden"
   },
   "notification_authFailedMessage": {
-    "message": "Merlin: Anmeldung fehlgeschlagen – bitte erneut einloggen"
+    "message": "Merlin: Anmeldung fehlgeschlagen – bitte erneut anmelden"
   },
   "notification_authFailedTitle": {
     "message": "Merlin: Anmeldung fehlgeschlagen"
@@ -202,7 +202,7 @@
     "message": "Merlin…"
   },
   "notification_needsPermission": {
-    "message": "Merlin braucht eine Berechtigung für diesen Server — bitte in den Einstellungen erneut einloggen."
+    "message": "Merlin braucht eine Berechtigung für diesen Server – bitte in den Einstellungen erneut anmelden."
   },
   "notification_savedTitle": {
     "message": "Merlin: Gespeichert ✓"
@@ -269,7 +269,7 @@
     }
   },
   "options_disconnected": {
-    "message": "Verbindung getrennt. Bitte erneut einloggen."
+    "message": "Verbindung getrennt. Bitte erneut anmelden."
   },
   "options_enterUrlFirst": {
     "message": "Bitte zuerst deine URL eingeben."
@@ -281,13 +281,13 @@
     "message": "Add-on-Einstellungen"
   },
   "options_headerSubtitleExtension": {
-    "message": "Nextcloud-Erweiterungs-Einstellungen"
+    "message": "Merlin-Erweiterungseinstellungen"
   },
   "options_httpBlocked": {
     "message": "Unverschlüsseltes http:// ist nur für localhost erlaubt. Bitte https:// verwenden."
   },
   "options_httpWarning": {
-    "message": "Achtung: Diese URL nutzt http:// — dein App-Passwort wird unverschlüsselt übertragen. Nutze wenn möglich https://."
+    "message": "Achtung: Diese URL nutzt http:// – dein App-Passwort wird unverschlüsselt übertragen. Nutze wenn möglich https://."
   },
   "options_loggedInAs": {
     "message": "Angemeldet als $name$. Einstellungen gespeichert.",
@@ -334,13 +334,13 @@
     "message": "Merlin braucht die Berechtigung für den Zugriff auf diesen Server, um fortzufahren."
   },
   "options_noMerlinServer": {
-    "message": "Unter dieser Adresse antwortet kein Merlin-Server. Bitte die URL prüfen."
+    "message": "Unter dieser URL antwortet kein Merlin-Server. Bitte die URL prüfen."
   },
   "options_pageTitle": {
     "message": "Merlin"
   },
   "options_pageTitleExtension": {
-    "message": "Merlin — Erweiterungs-Einstellungen"
+    "message": "Merlin – Erweiterungseinstellungen"
   },
   "options_saveSettingsButton": {
     "message": "Einstellungen speichern"
@@ -349,19 +349,19 @@
     "message": "Gib zuerst deine Nextcloud-URL ein."
   },
   "options_securityHint": {
-    "message": "App-Passwörter in Nextcloud verwalten →"
+    "message": "App-Zugänge verwalten →"
   },
   "options_securityLink": {
-    "message": "Einstellungen → Sicherheit → App-Passwörter"
+    "message": "Sicherheitseinstellungen öffnen"
   },
   "options_sourceCodeLink": {
     "message": "Quellcode auf GitHub"
   },
   "options_testAuthFailed": {
-    "message": "Authentifizierung fehlgeschlagen. Bitte erneut über „Mit Nextcloud anmelden“ einloggen."
+    "message": "Authentifizierung fehlgeschlagen. Bitte erneut über „Mit Nextcloud anmelden“ anmelden."
   },
   "options_testAuthFailedStandalone": {
-    "message": "Authentifizierung fehlgeschlagen. Bitte erneut über „Anmelden“ einloggen."
+    "message": "Authentifizierung fehlgeschlagen. Bitte erneut über „Anmelden“ anmelden."
   },
   "options_testButton": {
     "message": "Verbindung testen"
@@ -398,7 +398,7 @@
     "message": "Die URL wurde geändert. Bitte erst mit der neuen URL anmelden."
   },
   "options_urlHint": {
-    "message": "Die Basis-URL deiner Merlin-Instanz – entweder eine Nextcloud oder ein Standalone-Server"
+    "message": "Die Basis-URL deiner Merlin-Instanz – eine Nextcloud oder ein Standalone-Server"
   },
   "options_urlHintShort": {
     "message": "Die Basis-URL deiner Nextcloud-Instanz (kein abschließender Schrägstrich nötig)"
@@ -445,7 +445,7 @@
     }
   },
   "passphrase_enableHint": {
-    "message": "Lege eine Passphrase fest, damit dein Login (verschlüsselt) zwischen deinen Geräten synchronisiert wird."
+    "message": "Lege eine Passphrase fest, damit deine Zugangsdaten (verschlüsselt) zwischen deinen Geräten synchronisiert werden."
   },
   "passphrase_enabled": {
     "message": "Verschlüsselter Sync ist jetzt aktiv."
@@ -460,13 +460,13 @@
     "message": "Bitte zuerst anmelden."
   },
   "passphrase_noSyncedLogin": {
-    "message": "Kein synchronisierter Login gefunden."
+    "message": "Keine synchronisierten Zugangsdaten gefunden."
   },
   "passphrase_placeholder": {
     "message": "Passphrase"
   },
   "passphrase_setPlaceholder": {
-    "message": "•••••••• (gesetzt — neue eingeben zum Ändern)"
+    "message": "•••••••• (gesetzt – neue eingeben zum Ändern)"
   },
   "passphrase_syncUnavailable": {
     "message": "Sync nicht verfügbar: $error$",
@@ -483,7 +483,7 @@
     "message": "Entsperren"
   },
   "passphrase_unlockHint": {
-    "message": "Über Sync wurde ein verschlüsselter Login gefunden. Gib die Passphrase ein, um ihn auf diesem Gerät zu nutzen."
+    "message": "Über Sync wurden verschlüsselte Zugangsdaten gefunden. Gib die Passphrase ein, um sie auf diesem Gerät zu nutzen."
   },
   "passphrase_unlockedAs": {
     "message": "Entsperrt als $name$.",
@@ -508,7 +508,7 @@
     "message": "Eigener Zeitpunkt"
   },
   "reminders_dismiss": {
-    "message": "Ignorieren"
+    "message": "Verwerfen"
   },
   "reminders_label": {
     "message": "Erinnern"
@@ -553,7 +553,7 @@
     "message": "Wochenende"
   },
   "saveDialog_authFailed": {
-    "message": "Anmeldung fehlgeschlagen — bitte erneut einloggen"
+    "message": "Anmeldung fehlgeschlagen – bitte erneut anmelden"
   },
   "saveDialog_authFailedRetry": {
     "message": "Anmeldung vom Server abgelehnt. Passiert das erneut, wirst du abgemeldet."
@@ -585,7 +585,7 @@
     "message": "(optional)"
   },
   "saveDialog_pageTitle": {
-    "message": "Merlin — Artikel speichern"
+    "message": "Merlin – Artikel speichern"
   },
   "saveDialog_save": {
     "message": "Speichern"
@@ -608,7 +608,7 @@
     }
   },
   "saveDialog_tagsPlaceholder": {
-    "message": "z.B. tech, news, lesen"
+    "message": "z. B. tech, news, lesen"
   },
   "saveDialog_tagsTimeout": {
     "message": "Zeitüberschreitung beim Laden der Tags"
