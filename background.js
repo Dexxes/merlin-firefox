@@ -235,6 +235,35 @@ async function _lfFinish({ creds, serverUrl, backendKind, error }) {
   await resumeSave();
 }
 
+// ─── Login after the permission prompt ────────────────────────────────────────
+//
+// The toolbar popup closes itself so that Firefox's permission prompt is not
+// hidden behind it. The rest of the login happens here once access is granted.
+
+async function loginAfterPermission() {
+  const { [PENDING_LOGIN_KEY]: pending } = await browser.storage.local.get(PENDING_LOGIN_KEY);
+  if (!pending || Date.now() - pending.at > PENDING_LOGIN_MAX_MS) return;
+  if (!(await browser.permissions.contains({ origins: [originPatternFor(pending.url)] }))) return;
+  await browser.storage.local.remove(PENDING_LOGIN_KEY);
+
+  // The popup is gone, so errors are reported as a notification.
+  const login = await initiateLogin(pending.url);
+  if (login.error) {
+    await showNotification('Merlin', login.error);
+    return;
+  }
+  let tab;
+  try {
+    tab = await browser.tabs.create({ url: login.loginUrl });
+  } catch (e) {
+    await showNotification('Merlin', t('options_cannotOpenLogin', [e.message]));
+    return;
+  }
+  await startBackgroundLoginPoll({ ...login, loginTabId: tab.id });
+}
+
+browser.permissions.onAdded.addListener(() => { loginAfterPermission(); });
+
 registerReminderListeners();
 
 // ─── Message handler ──────────────────────────────────────────────────────────

@@ -4,6 +4,12 @@ All notable changes to Merlin for Firefox are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning based on
 [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- The toolbar popup no longer hides Firefox's request for access to the server.
+  It closes while Firefox asks, and the login page opens once access is allowed.
+
 ## [1.4.2]
 
 ### Changed

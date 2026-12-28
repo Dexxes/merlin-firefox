@@ -100,13 +100,16 @@ async function ensureHostPermission(url) {
 //
 // The options page handles:
 //   1. Ask the server which kind it is (detectBackend), then POST its Login Flow
-//      v2 URL  →  { login, poll: { token, endpoint } }
+//      v2 URL  →  { login, poll: { token, endpoint } } (initiateLogin)
 //   2. Open the `login` URL in a new tab
 //   3. Hand off polling to the background script — it survives the toolbar
 //      popup closing when the new login tab takes focus
 //   4. React to the result written to storage by the background script
 //
 // The one button logs in, cancels a running login and, once logged in, logs out.
+
+// The settings open as a toolbar popup or in a tab.
+const IN_POPUP = browser.extension.getViews({ type: 'popup' }).includes(window);
 
 let _lfActive = false;
 let _loggedIn = false;
@@ -167,67 +170,38 @@ async function startLoginFlow() {
   // ── Step 0: request access to this specific server only ────────────────────
   // Right at the start, before any await, so the request still happens
   // within the click gesture.
-  if (!(await ensureHostPermission(url))) {
+  const permission = ensureHostPermission(url);
+
+  // Firefox shows its permission prompt behind the toolbar popup
+  // (https://bugzilla.mozilla.org/show_bug.cgi?id=1798454). So the popup
+  // closes while the prompt is open, and the background script goes on with
+  // the login once access is granted. The prompt survives the popup.
+  if (IN_POPUP && !(await browser.permissions.contains({ origins: [originPatternFor(url)] }))) {
+    await browser.storage.local.set({ [PENDING_LOGIN_KEY]: { url, at: Date.now() } });
+    window.close();
+    return;
+  }
+
+  if (!(await permission)) {
     _lfReset();
     showStatus(t('options_needsPermission'), 'error');
     return;
   }
+  await browser.storage.local.remove(PENDING_LOGIN_KEY);
 
   showStatus(t('options_connectingShort'), 'info', 0);
 
-  // ── Step 1: detect the server type ──────────────────────────────────────────
-  let detected;
-  try {
-    detected = await detectBackend(url);
-  } catch (e) {
-    if (!_lfActive) return;
-    _lfReset();
-    showStatus(t('options_cannotReach', [e.message]), 'error');
-    return;
-  }
+  // ── Steps 1 and 2: detect the server type and initiate ──────────────────────
+  const login = await initiateLogin(url);
   if (!_lfActive) return;
-  if (!detected) {
+  if (login.error) {
     _lfReset();
-    showStatus(t('options_noMerlinServer'), 'error');
+    showStatus(login.error, 'error');
     return;
   }
-  const { backendKind } = detected;
-  url = detected.url;
+  const { backendKind, loginUrl, pollToken, pollEndpoint } = login;
+  url = login.serverUrl;
   $('nextcloudUrl').value = url;
-
-  // ── Step 2: initiate ────────────────────────────────────────────────────────
-  // merlin-server mirrors Nextcloud's Login Flow v2 JSON exactly (see
-  // merlin-server/src/Controller/LoginFlowController.php) — only the start
-  // URL differs, polling and parsing stay the same.
-  let loginUrl, pollToken, pollEndpoint;
-  try {
-    const loginFlowPath = backendKind === 'standalone' ? '/login/v2' : '/index.php/login/v2';
-    const r = await fetch(`${url}${loginFlowPath}`, {
-      method: 'POST',
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const d = await r.json();
-    loginUrl     = d?.login;
-    pollToken    = d?.poll?.token;
-    pollEndpoint = d?.poll?.endpoint;
-  } catch (e) {
-    _lfReset();
-    showStatus(t('options_cannotReach', [e.message]), 'error');
-    return;
-  }
-  if (!_lfActive) return;
-
-  // Validate the response: the login page must be encrypted (or localhost),
-  // and the poll token may only go back to the server the user entered —
-  // the poll response carries the new app password.
-  if (typeof pollToken !== 'string' || !pollToken
-      || !isAllowedServerUrl(loginUrl)
-      || !isAllowedServerUrl(pollEndpoint) || !sameOrigin(pollEndpoint, url)) {
-    _lfReset();
-    showStatus(t('options_loginInvalidResponse'), 'error');
-    return;
-  }
 
   // ── Step 3: open login tab ───────────────────────────────────────────────────
   let loginTabId = null;
@@ -292,7 +266,9 @@ browser.storage.onChanged.addListener((changes, area) => {
 async function loadSettings() {
   const { nextcloudUrl, username, appPassword } = await getCredentials();
 
-  prefillUrlField(nextcloudUrl);
+  // A URL whose permission prompt was not granted (yet) stays in the field.
+  const { [PENDING_LOGIN_KEY]: pending } = await browser.storage.local.get(PENDING_LOGIN_KEY);
+  prefillUrlField(nextcloudUrl || pending?.url);
 
   // Show welcome hint when the page is opened and no credentials are stored yet
   if (!nextcloudUrl && !username && !appPassword) {

@@ -88,6 +88,56 @@ async function detectBackend(url) {
   return null;
 }
 
+// ─── Login Flow v2: start ─────────────────────────────────────────────────────
+
+// Finds out which server answers at `url` and starts a login there. Returns
+// what opening the login page and polling need, or { error } with a message
+// for the user. Requires the host permission for the origin of `url`.
+async function initiateLogin(url) {
+  let detected;
+  try {
+    detected = await detectBackend(url);
+  } catch (e) {
+    return { error: t('options_cannotReach', [e.message]) };
+  }
+  if (!detected) return { error: t('options_noMerlinServer') };
+  const { url: serverUrl, backendKind } = detected;
+
+  // merlin-server mirrors Nextcloud's Login Flow v2 JSON exactly (see
+  // merlin-server/src/Controller/LoginFlowController.php) — only the start
+  // URL differs, polling and parsing stay the same.
+  let data;
+  try {
+    const loginFlowPath = backendKind === 'standalone' ? '/login/v2' : '/index.php/login/v2';
+    const r = await fetch(`${serverUrl}${loginFlowPath}`, {
+      method: 'POST',
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    data = await r.json();
+  } catch (e) {
+    return { error: t('options_cannotReach', [e.message]) };
+  }
+  const loginUrl     = data?.login;
+  const pollToken    = data?.poll?.token;
+  const pollEndpoint = data?.poll?.endpoint;
+
+  // Validate the response: the login page must be encrypted (or localhost),
+  // and the poll token may only go back to the server the user entered —
+  // the poll response carries the new app password.
+  if (typeof pollToken !== 'string' || !pollToken
+      || !isAllowedServerUrl(loginUrl)
+      || !isAllowedServerUrl(pollEndpoint) || !sameOrigin(pollEndpoint, serverUrl)) {
+    return { error: t('options_loginInvalidResponse') };
+  }
+  return { serverUrl, backendKind, loginUrl, pollToken, pollEndpoint };
+}
+
+// A login waiting for the answer to Firefox's permission prompt, see
+// startLoginFlow() in options.js.
+const PENDING_LOGIN_KEY    = '_merlinPendingLogin';
+const PENDING_LOGIN_MAX_MS = 5 * 60 * 1000;
+
 // ─── Server API helpers ───────────────────────────────────────────────────────
 
 function serverBase(url) {
