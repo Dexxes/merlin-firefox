@@ -1,6 +1,6 @@
 # Merlin for Firefox
 
-[![Merlin – Get the extension](store/get-extension-en.svg)](https://addons.mozilla.org/firefox/addon/merlin-read-it-later/)
+[![Merlin – Get the extension](store/get-extension-en.svg)](https://addons.mozilla.org/firefox/addon/merlin-leseliste/)
 
 A Firefox extension for saving links and pages to Merlin, a
 cross-platform read-it-later app backed by either a Nextcloud instance
@@ -38,7 +38,7 @@ right-click context menu — no separate reader UI, just a fast, one-click save 
 
 ## Installation
 
-Install from addons.mozilla.org, or load unpacked for development:
+Install from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/merlin-leseliste/), or load unpacked for development:
 
 1. Open `about:debugging#/runtime/this-firefox`
 2. **Load Temporary Add-on…**
