@@ -4,6 +4,12 @@ All notable changes to Merlin for Firefox are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning based on
 [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Saves count in the reading statistics of the server (browser and time). Optional, off by
+  default: record the place when saving (options page).
+
 ## [1.4.2]
 
 ### Changed

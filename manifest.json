@@ -12,12 +12,16 @@
     "activeTab",
     "alarms"
   ],
+  "optional_permissions": [
+    "geolocation"
+  ],
   "optional_host_permissions": [
     "<all_urls>"
   ],
   "background": {
     "scripts": [
       "common.js",
+      "stats.js",
       "reminders.js",
       "background.js"
     ]

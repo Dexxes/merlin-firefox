@@ -38,6 +38,7 @@ if (-not $version) { throw "manifest.json has no 'version' field" }
 # tools/, build/, .git*) is excluded.
 $includeFiles = @(
     'manifest.json',
+    'stats.js',
     'LICENSE',
     'LICENCE.md',
     'reminders.js',

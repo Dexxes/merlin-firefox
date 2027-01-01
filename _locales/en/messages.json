@@ -612,5 +612,14 @@
   },
   "saveDialog_tagsTimeout": {
     "message": "Timed out while loading tags"
+  },
+  "stats_locationDenied": {
+    "message": "The browser did not allow access to the location."
+  },
+  "stats_recordPlace": {
+    "message": "Record the place when saving (reading statistics)"
+  },
+  "stats_recordPlaceHint": {
+    "message": "As precisely as the browser can. The place is stored only on your Merlin server."
   }
 }
