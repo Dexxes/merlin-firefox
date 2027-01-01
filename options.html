@@ -188,6 +188,8 @@
       transition: color 0.15s;
     }
     .source-link:hover { color: #0082c9; }
+    .field .stats-place { display: flex; gap: 8px; align-items: center; }
+    .stats-place input { width: auto; }
   </style>
 </head>
 <body>
@@ -246,6 +248,15 @@
     </div>
 
     <!-- Status message -->
+    <div class="field">
+      <label class="stats-place">
+        <input type="checkbox" id="statsPlace">
+        <span data-i18n="stats_recordPlace">Record the place when saving (reading statistics)</span>
+      </label>
+      <p class="hint" data-i18n="stats_recordPlaceHint">As precisely as the browser can. The place is stored only on your Merlin server.</p>
+      <p class="hint" id="statsPlaceDenied" data-i18n="stats_locationDenied" hidden>The browser did not allow access to the location.</p>
+    </div>
+
     <div id="status" class="status" role="alert" aria-live="polite">
       <span class="status-icon" id="statusIcon"></span>
       <span id="statusText"></span>
@@ -257,6 +268,7 @@
   </div>
 
   <script src="common.js"></script>
+  <script src="stats.js"></script>
   <script src="reminders.js"></script>
   <script src="i18n.js"></script>
   <script src="options.js"></script>

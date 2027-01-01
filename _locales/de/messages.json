@@ -612,5 +612,14 @@
   },
   "saveDialog_tagsTimeout": {
     "message": "Zeitüberschreitung beim Laden der Tags"
+  },
+  "stats_locationDenied": {
+    "message": "Der Browser hat den Zugriff auf den Standort nicht erlaubt."
+  },
+  "stats_recordPlace": {
+    "message": "Ort beim Speichern erfassen (Lesestatistik)"
+  },
+  "stats_recordPlaceHint": {
+    "message": "So genau, wie der Browser kann. Der Ort wird nur auf deinem Merlin-Server gespeichert."
   }
 }

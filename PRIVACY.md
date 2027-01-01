@@ -1,6 +1,6 @@
 # Datenschutzrichtlinie: Merlin für Firefox
 
-Stand: 27. Dezember 2026
+Stand: 1. Januar 2027
 
 Diese Richtlinie beschreibt, welche Daten die Firefox-Erweiterung „Merlin“ verarbeitet, wohin sie gehen und wie du sie löschst.
 
@@ -9,7 +9,7 @@ Verantwortlich für die Erweiterung: Julian von Bülow. Kontakt: https://github.
 ## Kurzfassung
 
 - Die Erweiterung sendet Daten an den Merlin-Server, dessen Adresse du selbst einträgst (deine Nextcloud oder ein Standalone-Server).
-- Sie enthält keine Werbung, kein Tracking und keine Nutzungsstatistik.
+- Sie enthält keine Werbung und kein Tracking durch den Entwickler. Eine Lesestatistik gibt es nur auf deinem eigenen Server.
 - Der Entwickler erhält über die Erweiterung keine Daten.
 
 ## Was an deinen Server gesendet wird
@@ -18,6 +18,8 @@ Verantwortlich für die Erweiterung: Julian von Bülow. Kontakt: https://github.
 - die Adresse (URL) der Seite oder des Links
 - beim Speichern der geöffneten Seite zusätzlich ihren Inhalt (HTML), so wie er in deinem Browser angezeigt wird. Darin können persönliche Angaben stehen, etwa dein Name auf einer Seite, auf der du angemeldet bist
 - die Tags und der Erinnerungszeitpunkt, die du wählst
+- für deine Lesestatistik: dass aus Firefox gespeichert wurde, und wann
+- deinen Standort, so genau wie Firefox ihn kennt, **nur wenn du „Ort beim Speichern erfassen“ einschaltest** (ab Werk aus). Firefox kann dafür den Standortdienst von Mozilla oder deines Betriebssystems befragen
 
 **Bei Anmeldung und Verbindung**
 - Anfragen, um zu erkennen, ob unter der Adresse eine Nextcloud oder ein Standalone-Server antwortet
@@ -50,6 +52,7 @@ Die Erweiterung verbindet sich nur über HTTPS mit deinem Server. Unverschlüsse
 - **Aktiver Tab und Skripte:** Adresse und Inhalt der Seite lesen, wenn du speicherst, und eine Rückmeldung einblenden
 - **Speicher:** die oben genannten Daten
 - **Benachrichtigungen und Wecker:** Rückmeldungen und Erinnerungen
+- **Standort (auf Wunsch):** wird erst angefragt, wenn du das Erfassen des Ortes einschaltest
 - **Zugriff auf deinen Server:** wird erst bei der Anmeldung angefragt und gilt nur für dessen Adresse
 
 ## Löschen

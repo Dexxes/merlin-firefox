@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
   "permissions": [
@@ -12,12 +12,16 @@
     "activeTab",
     "alarms"
   ],
+  "optional_permissions": [
+    "geolocation"
+  ],
   "optional_host_permissions": [
     "<all_urls>"
   ],
   "background": {
     "scripts": [
       "common.js",
+      "stats.js",
       "reminders.js",
       "background.js"
     ]

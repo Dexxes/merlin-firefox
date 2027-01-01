@@ -620,6 +620,7 @@ async function saveToMerlin({ nextcloudUrl, username, appPassword, backendKind, 
   if (html) body.html = html;
   // Catches what the list check cannot see (e.g. short links).
   else if (backendKind === 'standalone') body.rejectUnsupported = true;
+  body.context = statsContext();
 
   const post = () => fetch(apiUrl, {
     method:  'POST',
@@ -669,6 +670,7 @@ async function saveToMerlin({ nextcloudUrl, username, appPassword, backendKind, 
   }
 
   await resetAuthFailures();
+  const saved = response.clone();
 
   // Show success immediately — the link has been handed off to the server.
   // Content extraction runs asynchronously; no need to wait for it here.
@@ -694,6 +696,7 @@ async function saveToMerlin({ nextcloudUrl, username, appPassword, backendKind, 
     }
   }
   await injectFlyout(tabId, message, state);
+  await reportSaveLocation({ nextcloudUrl, authHeader, backendKind }, saved);
 }
 
 // ID and title of the article a save created: /api/articles answers with the
